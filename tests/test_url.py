@@ -299,3 +299,40 @@ def test_returns_true_on_valid_top_level_domain_url(value: str):
 def test_returns_failed_validation_on_invalid_top_level_domain_url(value: str):
     """Test returns failed validation on url with a TLD not allowed by IANA."""
     assert isinstance(url(value, consider_tld=True), ValidationError)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "http://userid@example.com/",
+        "http://user.name@example.com/",
+        "http://user%40name:p%40ss@example.com/",
+        "http://\u0101@example.com/",
+        "http://\u0101.b@example.com/",
+        "http://\u0141\u00f3ka\u015b\u0107@example.com/",
+        "http://\u0141\u00f3ka\u015b\u0107:password@example.com/",
+        "http://\u0101%41@example.com/",
+    ],
+)
+def test_returns_true_on_valid_username(value: str):
+    """Test returns true on usernames, including those led by an extended-Latin letter."""
+    assert url(value) is True
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        'http://a"b@example.com/',
+        "http://a\\b@example.com/",
+        'http://a<>"{}|^`@example.com/',
+        'http://\u0101"b@example.com/',
+        "http://\u0101\\b@example.com/",
+        'http://\u0101<>"{}|^`@example.com/',
+        'http://\u0101<>"{}|^`:password@example.com/',
+        "http://\u0101%22b:x:y@example.com/",
+        'http://\u0141\u00f3ka\u015b\u0107"@example.com/',
+    ],
+)
+def test_returns_failed_validation_on_invalid_username(value: str):
+    """Test the whole username is checked, whatever its first letter is."""
+    assert isinstance(url(value), ValidationError)
