@@ -1,4 +1,3 @@
-#TODO
 import pytest
 
 from validators.domain import _IanaTLD, domain
@@ -15,14 +14,39 @@ def _assert_invalid(result) -> None:
 @pytest.mark.parametrize(
     ("value", "is_valid"),
     [
-        pytest.param("example.com", True, id="str_valid"),
-        pytest.param("", False, id="str_empty"),
-        pytest.param(None, False, id="none"),
-        pytest.param(0, False, id="int_zero"),
-        pytest.param(b"example.com", False, id="bytes_ascii"),
-        pytest.param(b"", False, id="bytes_empty"),
+        pytest.param(
+            "example.com",
+            True,
+            id="str_valid",
+        ),
+        pytest.param(
+            "",
+            False,
+            id="str_empty",
+        ),
+        pytest.param(
+            None,
+            False,
+            id="none",
+        ),
+        pytest.param(
+            0,
+            False,
+            id="int_zero",
+        ),
+        pytest.param(
+            b"example.com",
+            False,
+            id="bytes_ascii",
+        ),
+        pytest.param(
+            b"",
+            False,
+            id="bytes_empty",
+        ),
     ],
 )
+
 def test_domain_argument_types(value, is_valid):
     """Cover non-raising argument types from Table 2 (str, None, int, bytes)."""
     result = domain(value)

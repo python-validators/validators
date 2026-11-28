@@ -1,4 +1,3 @@
-#TODO
 import pytest
 
 from validators.email import email
@@ -434,11 +433,26 @@ def test_logic_coverage_ip_flag_predicate(value, ipv6_address, ipv4_address, is_
 @pytest.mark.parametrize(
     ("value", "is_valid"),
     [
-
-        pytest.param("someone@[127.0.0.1]", True, id="both_brackets_present"),
-        pytest.param("someone@[127.0.0.1", False, id="missing_closing_bracket"),
-        pytest.param("someone@127.0.0.1]", False, id="missing_opening_bracket"),
-        pytest.param("someone@127.0.0.1", False, id="both_brackets_missing"),
+        pytest.param(
+            "someone@[127.0.0.1]",
+            True,
+            id="both_brackets_present",
+        ),
+        pytest.param(
+            "someone@[127.0.0.1",
+            False,
+            id="missing_closing_bracket",
+        ),
+        pytest.param(
+            "someone@127.0.0.1]",
+            False,
+            id="missing_opening_bracket",
+        ),
+        pytest.param(
+            "someone@127.0.0.1",
+            False,
+            id="both_brackets_missing",
+        ),
     ],
 )
 def test_logic_coverage_bracket_predicate(value, is_valid):
@@ -450,18 +464,29 @@ def test_logic_coverage_bracket_predicate(value, is_valid):
         _assert_invalid(result)
 
 
-# ---------------------------------------------------------------------------
 # 4. Boundary, Branch, and Mutation-Killing Tests
-# ---------------------------------------------------------------------------
-
 
 @pytest.mark.parametrize(
     ("value", "kwargs", "is_valid"),
     [
-        # Length boundaries
-        pytest.param("a@example.com", {}, True, id="local_1_char"),
-        pytest.param(("a" * 64) + "@example.com", {}, True, id="local_64_chars"),
-        pytest.param(("a" * 65) + "@example.com", {}, False, id="local_65_chars"),
+        pytest.param(
+            "a@example.com",
+            {},
+            True,
+            id="local_1_char",
+        ),
+        pytest.param(
+            ("a" * 64) + "@example.com",
+            {},
+            True,
+            id="local_64_chars",
+        ),
+        pytest.param(
+            ("a" * 65) + "@example.com",
+            {},
+            False,
+            id="local_65_chars",
+        ),
         pytest.param(
             "someone@" + ("b" * 63 + ".") * 3 + ("c" * 57) + ".com",
             {},
@@ -486,59 +511,294 @@ def test_logic_coverage_bracket_predicate(value, is_valid):
             False,
             id="domain_253_plus_dot_over_253",
         ),
-        # Split & @-sign structure
-        pytest.param("@example.com", {}, False, id="empty_local_part"),
-        pytest.param("someone@", {}, False, id="empty_domain_part"),
-        pytest.param("@", {}, False, id="only_at_sign"),
-        pytest.param('"user@inner"@example.com', {}, False, id="quoted_extra_at_sign"),
-        # IP literal & hostname delegation checks (may_have_port=False, cidr=False)
-        pytest.param("someone@[]", {"ipv4_address": True}, False, id="empty_brackets"),
-        pytest.param("someone@[999.0.0.1]", {"ipv4_address": True}, False, id="invalid_ipv4_literal"),
-        pytest.param("someone@[127.0.0.1/24]", {"ipv4_address": True}, False, id="ipv4_cidr_rejected"),
-        pytest.param("someone@example.com:8080", {}, False, id="port_on_hostname"),
-        pytest.param("someone@[127.0.0.1]:8080", {"ipv4_address": True}, False, id="port_outside_brackets"),
-        pytest.param("someone@[127.0.0.1:8080]", {"ipv4_address": True}, False, id="port_inside_brackets"),
-        # Local-part branch 1 & 2: Extended Latin and fullmatch vs match killers
-        pytest.param("\u00e9@example.com", {}, True, id="ext_latin_single_u00e9"),
-        pytest.param("\u0100@example.com", {}, True, id="ext_latin_single_u0100"),
-        pytest.param("\u0180@example.com", {}, True, id="ext_latin_single_u0180"),
-        pytest.param("jos\u00e9@example.com", {}, True, id="ext_latin_multi_char"),
-        pytest.param("\u00e9 space@example.com", {}, False, id="ext_latin_trailing_space_fullmatch"),
-        pytest.param("\u00e9\n@example.com", {}, False, id="ext_latin_trailing_newline_fullmatch"),
-        pytest.param("\u043f\u0440\u0438\u0432\u0435\u0442@example.com", {}, False, id="cyrillic_local_rejected"),
-        pytest.param("someone@m\u00fcnchen.de", {}, True, id="idn_domain_valid"),
-        # Local-part branch 2: Dot-atom characters and invalid delimiters
-        pytest.param("UPPER.Case_123@example.com", {}, True, id="uppercase_dot_atom"),
-        pytest.param("first.middle.last@example.com", {}, True, id="multiple_dots"),
-        pytest.param("a!#$%&'*+/=?^_`{|}~-z@example.com", {}, True, id="all_atext_specials"),
-        pytest.param(".leadingdot@example.com", {}, False, id="leading_dot"),
-        pytest.param("trailingdot.@example.com", {}, False, id="trailing_dot"),
-        pytest.param("double..dot@example.com", {}, False, id="consecutive_dots"),
-        pytest.param("has space@example.com", {}, False, id="internal_space"),
-        pytest.param("someone\n@example.com", {}, False, id="trailing_newline"),
-        pytest.param("bad(paren)@example.com", {}, False, id="paren_in_dot_atom"),
-        pytest.param("bad,comma@example.com", {}, False, id="comma_in_dot_atom"),
-        pytest.param("bad:colon@example.com", {}, False, id="colon_in_dot_atom"),
-        pytest.param("bad;semi@example.com", {}, False, id="semicolon_in_dot_atom"),
-        pytest.param("bad<angle>@example.com", {}, False, id="angle_brackets_in_dot_atom"),
-        pytest.param("bad[bracket]@example.com", {}, False, id="square_brackets_in_dot_atom"),
-        pytest.param("bad\\slash@example.com", {}, False, id="backslash_in_dot_atom"),
-        # Local-part branch 3: Quoted-string rules
-        pytest.param('""@example.com', {}, True, id="quoted_empty"),
-        pytest.param('"simple"@example.com', {}, True, id="quoted_simple"),
-        pytest.param('"john..doe"@example.com', {}, True, id="quoted_consecutive_dots"),
-        pytest.param('"first.last."@example.com', {}, True, id="quoted_trailing_dot"),
-        pytest.param('"(parens),:;<>[text]"@example.com', {}, True, id="quoted_special_chars"),
-        pytest.param('"caf\u00e9"@example.com', {}, True, id="quoted_ext_latin"),
-        pytest.param(r'"escaped\."@example.com', {}, True, id="quoted_escaped_dot"),
-        pytest.param('"escaped\\\t"@example.com', {}, True, id="quoted_escaped_tab"),
-        pytest.param('"unclosed@example.com', {}, False, id="quoted_unclosed"),
-        pytest.param('unopened"@example.com', {}, False, id="quoted_unopened"),
-        pytest.param('"outer"extra@example.com', {}, False, id="quoted_trailing_text"),
-        pytest.param('extra"inner"@example.com', {}, False, id="quoted_leading_text"),
-        pytest.param('"has space"@example.com', {}, False, id="quoted_space_rejected"),
-        pytest.param(r'"has\"quote"@example.com', {}, False, id="quoted_escaped_quote_rejected"),
-        pytest.param(r'"has\a"@example.com', {}, False, id="quoted_escaped_letter_rejected"),
+        pytest.param(
+            "@example.com",
+            {},
+            False,
+            id="empty_local_part",
+        ),
+        pytest.param(
+            "someone@",
+            {},
+            False,
+            id="empty_domain_part",
+        ),
+        pytest.param(
+            "@",
+            {},
+            False,
+            id="only_at_sign",
+        ),
+        pytest.param(
+            '"user@inner"@example.com',
+            {},
+            False,
+            id="quoted_extra_at_sign",
+        ),
+        pytest.param(
+            "someone@[]",
+            {"ipv4_address": True},
+            False,
+            id="empty_brackets",
+        ),
+        pytest.param(
+            "someone@[999.0.0.1]",
+            {"ipv4_address": True},
+            False,
+            id="invalid_ipv4_literal",
+        ),
+        pytest.param(
+            "someone@[127.0.0.1/24]",
+            {"ipv4_address": True},
+            False,
+            id="ipv4_cidr_rejected",
+        ),
+        pytest.param(
+            "someone@example.com:8080",
+            {},
+            False,
+            id="port_on_hostname",
+        ),
+        pytest.param(
+            "someone@[127.0.0.1]:8080",
+            {"ipv4_address": True},
+            False,
+            id="port_outside_brackets",
+        ),
+        pytest.param(
+            "someone@[127.0.0.1:8080]",
+            {"ipv4_address": True},
+            False,
+            id="port_inside_brackets",
+        ),
+        pytest.param(
+            "\u00e9@example.com",
+            {},
+            True,
+            id="ext_latin_single_u00e9",
+        ),
+        pytest.param(
+            "\u0100@example.com",
+            {},
+            True,
+            id="ext_latin_single_u0100",
+        ),
+        pytest.param(
+            "\u0180@example.com",
+            {},
+            True,
+            id="ext_latin_single_u0180",
+        ),
+        pytest.param(
+            "jos\u00e9@example.com",
+            {},
+            True,
+            id="ext_latin_multi_char",
+        ),
+        pytest.param(
+            "\u00e9 space@example.com",
+            {},
+            False,
+            id="ext_latin_trailing_space_fullmatch",
+        ),
+        pytest.param(
+            "\u00e9\n@example.com",
+            {},
+            False,
+            id="ext_latin_trailing_newline_fullmatch",
+        ),
+        pytest.param(
+            "\u043f\u0440\u0438\u0432\u0435\u0442@example.com",
+            {},
+            False,
+            id="cyrillic_local_rejected",
+        ),
+        pytest.param(
+            "someone@m\u00fcnchen.de",
+            {},
+            True,
+            id="idn_domain_valid",
+        ),
+        pytest.param(
+            "UPPER.Case_123@example.com",
+            {},
+            True,
+            id="uppercase_dot_atom",
+        ),
+        pytest.param(
+            "first.middle.last@example.com",
+            {},
+            True,
+            id="multiple_dots",
+        ),
+        pytest.param(
+            "a!#$%&'*+/=?^_`{|}~-z@example.com",
+            {},
+            True,
+            id="all_atext_specials",
+        ),
+        pytest.param(
+            ".leadingdot@example.com",
+            {},
+            False,
+            id="leading_dot",
+        ),
+        pytest.param(
+            "trailingdot.@example.com",
+            {},
+            False,
+            id="trailing_dot",
+        ),
+        pytest.param(
+            "double..dot@example.com",
+            {},
+            False,
+            id="consecutive_dots",
+        ),
+        pytest.param(
+            "has space@example.com",
+            {},
+            False,
+            id="internal_space",
+        ),
+        pytest.param(
+            "someone\n@example.com",
+            {},
+            False,
+            id="trailing_newline",
+        ),
+        pytest.param(
+            "bad(paren)@example.com",
+            {},
+            False,
+            id="paren_in_dot_atom",
+        ),
+        pytest.param(
+            "bad,comma@example.com",
+            {},
+            False,
+            id="comma_in_dot_atom",
+        ),
+        pytest.param(
+            "bad:colon@example.com",
+            {},
+            False,
+            id="colon_in_dot_atom",
+        ),
+        pytest.param(
+            "bad;semi@example.com",
+            {},
+            False,
+            id="semicolon_in_dot_atom",
+        ),
+        pytest.param(
+            "bad<angle>@example.com",
+            {},
+            False,
+            id="angle_brackets_in_dot_atom",
+        ),
+        pytest.param(
+            "bad[bracket]@example.com",
+            {},
+            False,
+            id="square_brackets_in_dot_atom",
+        ),
+        pytest.param(
+            "bad\\slash@example.com",
+            {},
+            False,
+            id="backslash_in_dot_atom",
+        ),
+        pytest.param(
+            '""@example.com',
+            {},
+            True,
+            id="quoted_empty",
+        ),
+        pytest.param(
+            '"simple"@example.com',
+            {},
+            True,
+            id="quoted_simple",
+        ),
+        pytest.param(
+            '"john..doe"@example.com',
+            {},
+            True,
+            id="quoted_consecutive_dots",
+        ),
+        pytest.param(
+            '"first.last."@example.com',
+            {},
+            True,
+            id="quoted_trailing_dot",
+        ),
+        pytest.param(
+            '"(parens),:;<>[text]"@example.com',
+            {},
+            True,
+            id="quoted_special_chars",
+        ),
+        pytest.param(
+            '"caf\u00e9"@example.com',
+            {},
+            True,
+            id="quoted_ext_latin",
+        ),
+        pytest.param(
+            r'"escaped\."@example.com',
+            {},
+            True,
+            id="quoted_escaped_dot",
+        ),
+        pytest.param(
+            '"escaped\\\t"@example.com',
+            {},
+            True,
+            id="quoted_escaped_tab",
+        ),
+        pytest.param(
+            '"unclosed@example.com',
+            {},
+            False,
+            id="quoted_unclosed",
+        ),
+        pytest.param(
+            'unopened"@example.com',
+            {},
+            False,
+            id="quoted_unopened",
+        ),
+        pytest.param(
+            '"outer"extra@example.com',
+            {},
+            False,
+            id="quoted_trailing_text",
+        ),
+        pytest.param(
+            'extra"inner"@example.com',
+            {},
+            False,
+            id="quoted_leading_text",
+        ),
+        pytest.param(
+            '"has space"@example.com',
+            {},
+            False,
+            id="quoted_space_rejected",
+        ),
+        pytest.param(
+            r'"has\"quote"@example.com',
+            {},
+            False,
+            id="quoted_escaped_quote_rejected",
+        ),
+        pytest.param(
+            r'"has\a"@example.com',
+            {},
+            False,
+            id="quoted_escaped_letter_rejected",
+        ),
     ],
 )
 def test_email_boundaries_and_local_part_regex(value, kwargs, is_valid):
