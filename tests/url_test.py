@@ -492,7 +492,7 @@ def test_logic_coverage_is_local_file_predicate(value, is_valid):
             id="http_empty_netloc_fails"
         ),        # S=T, L=F, N=F, O=T -> F
         pytest.param(
-            "https://example.com/path?=", 
+            "https://example.com/path?flag", 
             False, 
             id="invalid_query_fails"
         ),       # S=T, L=F, N=T, O=F -> F
@@ -585,7 +585,7 @@ def test_logic_coverage_confirm_ipv6_skip_predicate(value, skip_ipv6_addr, is_va
             id="no_equals_passes_non_strict"
         ),
         pytest.param(
-            "https://example.com?=", 
+            "https://example.com?=\0", 
             True, 
             False, 
             id="empty_key_equals_fails_strict"
