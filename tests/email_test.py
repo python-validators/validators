@@ -11,9 +11,7 @@ def _assert_invalid(result) -> None:
     assert not result
 
 
-# ---------------------------------------------------------------------------
-# 1. ISP: Argument type (Table 2 - All validators)
-# ---------------------------------------------------------------------------
+# 1. ISP: Argument type
 
 
 @pytest.mark.parametrize(
@@ -42,27 +40,7 @@ def test_email_truthy_int_defect():
         email(123)
 
 
-# ---------------------------------------------------------------------------
 # 2. ISP: Pairwise Coverage (PWC) & Option Flag Matching (Table 2 - email)
-# ---------------------------------------------------------------------------
-# Because ACoC across (Number of @ signs [3] x Domain form [3] x Local len [2]
-# x Domain len [2] x ipv4 [2] x ipv6 [2] x simple_host [2] x rfc_1034 [2]
-# x rfc_2782 [2]) yields 1,152 combinations (> 20), these 10 tests form a
-# Pairwise Covering Array covering all pairs across all 9 parameters:
-#
-#   ID    | @ count | Form | Local | Domain | ipv4 | ipv6 | simple | 1034 | 2782
-#   ------+---------+------+-------+--------+------+------+--------+------+------
-#   pwc1  | 1       | host | <=64  | <=253  | F    | F    | F      | F    | F
-#   pwc2  | 1       | [ip] | <=64  | <=253  | T    | F    | T      | T    | T
-#   pwc3  | 1       | ip   | >=65  | >=254  | F    | T    | F      | T    | F
-#   pwc4  | 0       | host | <=64  | >=254  | T    | T    | T      | F    | T
-#   pwc5  | 0       | [ip] | >=65  | <=253  | F    | F    | F      | T    | F
-#   pwc6  | 0       | ip   | <=64  | <=253  | T    | F    | T      | F    | T
-#   pwc7  | >1      | host | >=65  | <=253  | F    | T    | T      | T    | F
-#   pwc8  | >1      | [ip] | <=64  | >=254  | F    | T    | F      | F    | T
-#   pwc9  | >1      | ip   | >=65  | >=254  | T    | T    | F      | F    | F
-#   pwc10 | >1      | host | >=65  | >=254  | F    | F    | F      | T    | T
-
 
 @pytest.mark.parametrize(
     ("value", "ipv4_address", "ipv6_address", "simple_host", "rfc_1034", "rfc_2782", "is_valid"),
@@ -95,7 +73,7 @@ def test_email_truthy_int_defect():
             True,
             False,
             False,
-            id="pwc3_long_local_unbracketed_ip_len",
+            id="pwc3_long_local_unbracketed_ip",
         ),
         pytest.param(
             ("a" * 63 + ".") * 3 + ("b" * 58) + ".com",
@@ -169,15 +147,7 @@ def test_email_truthy_int_defect():
         ),
     ],
 )
-def test_email_isp_pairwise(
-    value,
-    ipv4_address,
-    ipv6_address,
-    simple_host,
-    rfc_1034,
-    rfc_2782,
-    is_valid,
-):
+def test_email_isp_pairwise(value,ipv4_address,ipv6_address,simple_host,rfc_1034,    rfc_2782,is_valid,):
     """Verify Pairwise Coverage (PWC) across all email ISP characteristics and option flags."""
     result = email(
         value,
@@ -196,17 +166,72 @@ def test_email_isp_pairwise(
 @pytest.mark.parametrize(
     ("value", "kwargs", "is_valid"),
     [
-        pytest.param("someone@[127.0.0.1]", {"ipv4_address": True}, True, id="ipv4_on_bracketed"),
-        pytest.param("someone@[127.0.0.1]", {"ipv4_address": False}, False, id="ipv4_off_bracketed"),
-        pytest.param("someone@127.0.0.1", {"ipv4_address": True}, False, id="ipv4_on_unbracketed"),
-        pytest.param("someone@[127.0.0.1]", {"ipv6_address": True}, False, id="ipv4_literal_with_ipv6_flag"),
-        pytest.param("someone@example.com", {"ipv4_address": True}, False, id="ipv4_on_plain_hostname"),
-        pytest.param("someone@[::1]", {"ipv6_address": True}, True, id="ipv6_on_bracketed"),
-        pytest.param("someone@[2001:db8::1]", {"ipv6_address": True}, True, id="ipv6_on_full_bracketed"),
-        pytest.param("someone@[::1]", {"ipv6_address": False}, False, id="ipv6_off_bracketed"),
-        pytest.param("someone@::1", {"ipv6_address": True}, False, id="ipv6_on_unbracketed"),
-        pytest.param("someone@[::1]", {"ipv4_address": True}, False, id="ipv6_literal_with_ipv4_flag"),
-        pytest.param("someone@example.com", {"ipv6_address": True}, False, id="ipv6_on_plain_hostname"),
+        pytest.param(
+            "someone@[127.0.0.1]",
+            {"ipv4_address": True},
+            True,
+            id="ipv4_on_bracketed",
+        ),
+        pytest.param(
+            "someone@[127.0.0.1]",
+            {"ipv4_address": False},
+            False,
+            id="ipv4_off_bracketed",
+        ),
+        pytest.param(
+            "someone@127.0.0.1",
+            {"ipv4_address": True},
+            False,
+            id="ipv4_on_unbracketed",
+        ),
+        pytest.param(
+            "someone@[127.0.0.1]",
+            {"ipv6_address": True},
+            False,
+            id="ipv4_literal_with_ipv6_flag",
+        ),
+        pytest.param(
+            "someone@example.com",
+            {"ipv4_address": True},
+            False,
+            id="ipv4_on_plain_hostname",
+        ),
+        pytest.param(
+            "someone@[::1]",
+            {"ipv6_address": True},
+            True,
+            id="ipv6_on_bracketed",
+        ),
+        pytest.param(
+            "someone@[2001:db8::1]",
+            {"ipv6_address": True},
+            True,
+            id="ipv6_on_full_bracketed",
+        ),
+        pytest.param(
+            "someone@[::1]",
+            {"ipv6_address": False},
+            False,
+            id="ipv6_off_bracketed",
+        ),
+        pytest.param(
+            "someone@::1",
+            {"ipv6_address": True},
+            False,
+            id="ipv6_on_unbracketed",
+        ),
+        pytest.param(
+            "someone@[::1]",
+            {"ipv4_address": True},
+            False,
+            id="ipv6_literal_with_ipv4_flag",
+        ),
+        pytest.param(
+            "someone@example.com",
+            {"ipv6_address": True},
+            False,
+            id="ipv6_on_plain_hostname",
+        ),
         pytest.param(
             "someone@[127.0.0.1]",
             {"ipv4_address": True, "ipv6_address": True},
@@ -219,13 +244,48 @@ def test_email_isp_pairwise(
             True,
             id="both_ip_flags_on_ipv6",
         ),
-        pytest.param("someone@localhost", {"simple_host": True}, True, id="simple_host_on_localhost"),
-        pytest.param("someone@my-host-1", {"simple_host": True}, True, id="simple_host_on_hyphenated"),
-        pytest.param("someone@localhost", {"simple_host": False}, False, id="simple_host_off_localhost"),
-        pytest.param("someone@example.com.", {"rfc_1034": True}, True, id="rfc1034_on_trailing_dot"),
-        pytest.param("someone@example.com.", {"rfc_1034": False}, False, id="rfc1034_off_trailing_dot"),
-        pytest.param("someone@_http._tcp.example.com", {"rfc_2782": True}, True, id="rfc2782_on_underscore"),
-        pytest.param("someone@_http._tcp.example.com", {"rfc_2782": False}, False, id="rfc2782_off_underscore"),
+        pytest.param(
+            "someone@localhost",
+            {"simple_host": True},
+            True,
+            id="simple_host_on_localhost",
+        ),
+        pytest.param(
+            "someone@my-host-1",
+            {"simple_host": True},
+            True,
+            id="simple_host_on_hyphenated",
+        ),
+        pytest.param(
+            "someone@localhost",
+            {"simple_host": False},
+            False,
+            id="simple_host_off_localhost",
+        ),
+        pytest.param(
+            "someone@example.com.",
+            {"rfc_1034": True},
+            True,
+            id="rfc1034_on_trailing_dot",
+        ),
+        pytest.param(
+            "someone@example.com.",
+            {"rfc_1034": False},
+            False,
+            id="rfc1034_off_trailing_dot",
+        ),
+        pytest.param(
+            "someone@_http._tcp.example.com",
+            {"rfc_2782": True},
+            True,
+            id="rfc2782_on_underscore",
+        ),
+        pytest.param(
+            "someone@_http._tcp.example.com",
+            {"rfc_2782": False},
+            False,
+            id="rfc2782_off_underscore",
+        ),
         pytest.param(
             "someone@_http._tcp.example.com.",
             {"simple_host": True, "rfc_1034": True, "rfc_2782": True},
@@ -234,6 +294,7 @@ def test_email_isp_pairwise(
         ),
     ],
 )
+
 def test_email_isp_option_flags(value, kwargs, is_valid):
     """Ensure every option flag toggles matching valid and invalid domain forms."""
     result = email(value, **kwargs)
@@ -243,24 +304,31 @@ def test_email_isp_option_flags(value, kwargs, is_valid):
         _assert_invalid(result)
 
 
-# ---------------------------------------------------------------------------
 # 3. Logic Coverage (PC, CC, CACC) for compound predicates
-# ---------------------------------------------------------------------------
-
 
 @pytest.mark.parametrize(
     ("value", "is_valid"),
     [
-        # Predicate P1: A or B
-        #   A: not value
-        #   B: value.count("@") != 1
-        #
-        # Note: (A=T, B=F) is infeasible because an empty string cannot contain "@".
-        # A satisfies PC and CC; B satisfies CACC via (A=F, B=T) vs (A=F, B=F).
-        pytest.param("", False, id="empty_string"),                   # A=T (short-circuits B) -> P1=T
-        pytest.param("someone.example.com", False, id="zero_at_signs"),  # A=F, B=T -> P1=T
-        pytest.param("a@b@example.com", False, id="two_at_signs"),    # A=F, B=T -> P1=T
-        pytest.param("someone@example.com", True, id="one_at_sign"),  # A=F, B=F -> P1=F
+        pytest.param(
+            "",
+            False,
+            id="empty_string",
+        ),
+        pytest.param(
+            "someone.example.com",
+            False,
+            id="zero_at_signs",
+        ),
+        pytest.param(
+            "a@b@example.com",
+            False,
+            id="two_at_signs",
+        ),
+        pytest.param(
+            "someone@example.com",
+            True,
+            id="one_at_sign",
+        ),
     ],
 )
 def test_logic_coverage_empty_and_at_count_predicate(value, is_valid):
@@ -275,29 +343,26 @@ def test_logic_coverage_empty_and_at_count_predicate(value, is_valid):
 @pytest.mark.parametrize(
     ("value", "is_valid"),
     [
-        # Predicate P2: C or D
-        #   C: len(username_part) > 64
-        #   D: len(domain_part) > 253
         pytest.param(
             ("a" * 64) + "@" + ("b" * 63 + ".") * 3 + ("c" * 57) + ".com",
             True,
             id="both_within_limits",
-        ),  # C=F, D=F -> P2=F
+        ),
         pytest.param(
             ("a" * 65) + "@example.com",
             False,
             id="local_over_64_only",
-        ),  # C=T, D=F -> P2=T
+        ),
         pytest.param(
             "someone@" + ("b" * 63 + ".") * 3 + ("c" * 58) + ".com",
             False,
             id="domain_over_253_only",
-        ),  # C=F, D=T -> P2=T
+        ),
         pytest.param(
             ("a" * 65) + "@" + ("b" * 63 + ".") * 3 + ("c" * 58) + ".com",
             False,
             id="both_over_limits",
-        ),  # C=T, D=T -> P2=T
+        ),
     ],
 )
 def test_logic_coverage_length_predicate(value, is_valid):
@@ -312,17 +377,51 @@ def test_logic_coverage_length_predicate(value, is_valid):
 @pytest.mark.parametrize(
     ("value", "ipv6_address", "ipv4_address", "is_valid"),
     [
-        # Predicate P3: E or F
-        #   E: ipv6_address
-        #   F: ipv4_address
-        pytest.param("someone@[127.0.0.1]", False, False, False, id="both_flags_off_ipv4_fails"),  # E=F, F=F -> P3=F
-        pytest.param("someone@[127.0.0.1]", False, True, True, id="ipv4_flag_on_valid"),           # E=F, F=T -> P3=T
-        pytest.param("someone@[::1]", False, False, False, id="both_flags_off_ipv6_fails"),        # E=F, F=F -> P3=F
-        pytest.param("someone@[::1]", True, False, True, id="ipv6_flag_on_valid"),                 # E=T, F=F -> P3=T
-        pytest.param("someone@[127.0.0.1]", True, True, True, id="both_flags_on_ipv4_valid"),      # E=T, F=T -> P3=T
-        pytest.param("someone@[::1]", True, True, True, id="both_flags_on_ipv6_valid"),            # E=T, F=T -> P3=T
+        pytest.param(
+            "someone@[127.0.0.1]",
+            False,
+            False,
+            False,
+            id="both_flags_off_ipv4_fails",
+        ),
+        pytest.param(
+            "someone@[127.0.0.1]",
+            False,
+            True,
+            True,
+            id="ipv4_flag_on_valid",
+        ),
+        pytest.param(
+            "someone@[::1]",
+            False,
+            False,
+            False,
+            id="both_flags_off_ipv6_fails",
+        ),
+        pytest.param(
+            "someone@[::1]",
+            True,
+            False,
+            True,
+            id="ipv6_flag_on_valid",
+        ),
+        pytest.param(
+            "someone@[127.0.0.1]",
+            True,
+            True,
+            True,
+            id="both_flags_on_ipv4_valid",
+        ),
+        pytest.param(
+            "someone@[::1]",
+            True,
+            True,
+            True,
+            id="both_flags_on_ipv6_valid",
+        ),
     ],
 )
+
 def test_logic_coverage_ip_flag_predicate(value, ipv6_address, ipv4_address, is_valid):
     """CACC/CC/PC for the ipv6_address or ipv4_address predicate."""
     result = email(value, ipv6_address=ipv6_address, ipv4_address=ipv4_address)
@@ -335,13 +434,11 @@ def test_logic_coverage_ip_flag_predicate(value, ipv6_address, ipv4_address, is_
 @pytest.mark.parametrize(
     ("value", "is_valid"),
     [
-        # Predicate P4: G and H
-        #   G: domain_part.startswith("[")
-        #   H: domain_part.endswith("]")
-        pytest.param("someone@[127.0.0.1]", True, id="both_brackets_present"),      # G=T, H=T -> P4=T
-        pytest.param("someone@[127.0.0.1", False, id="missing_closing_bracket"),   # G=T, H=F -> P4=F
-        pytest.param("someone@127.0.0.1]", False, id="missing_opening_bracket"),   # G=F, H=T -> P4=F
-        pytest.param("someone@127.0.0.1", False, id="both_brackets_missing"),      # G=F, H=F -> P4=F
+
+        pytest.param("someone@[127.0.0.1]", True, id="both_brackets_present"),
+        pytest.param("someone@[127.0.0.1", False, id="missing_closing_bracket"),
+        pytest.param("someone@127.0.0.1]", False, id="missing_opening_bracket"),
+        pytest.param("someone@127.0.0.1", False, id="both_brackets_missing"),
     ],
 )
 def test_logic_coverage_bracket_predicate(value, is_valid):
