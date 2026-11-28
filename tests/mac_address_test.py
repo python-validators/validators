@@ -23,13 +23,41 @@ def _assert_invalid(result) -> None:
 @pytest.mark.parametrize(
     ("value", "is_valid"),
     [
-        pytest.param("01:23:45:67:ab:CD", True, id="str_valid"),
-        pytest.param("", False, id="str_empty"),
-        pytest.param(None, False, id="none"),
-        pytest.param(0, False, id="int_zero"),
-        pytest.param(123, False, id="int_positive"),
-        pytest.param(b"01:23:45:67:ab:CD", False, id="bytes_mac"),
-        pytest.param(b"", False, id="bytes_empty"),
+        pytest.param(
+            "01:23:45:67:ab:CD", 
+            True, 
+            id="str_valid"
+        ),
+        pytest.param(
+            "", 
+            False, 
+        id="str_empty"
+        ),
+        pytest.param(
+            None, 
+            False, 
+            id="none"
+        ),
+        pytest.param(
+            0, 
+            False, 
+            id="int_zero"
+        ),
+        pytest.param(
+            123, 
+            False, 
+            id="int_positive"
+        ),
+        pytest.param(
+            b"01:23:45:67:ab:CD", 
+            False, 
+            id="bytes_mac"
+        ),
+        pytest.param(
+            b"", 
+            False, 
+            id="bytes_empty"
+        ),
     ],
 )
 def test_mac_address_argument_types(value, is_valid):
@@ -67,19 +95,71 @@ def test_mac_address_argument_types(value, is_valid):
 @pytest.mark.parametrize(
     ("value", "is_valid"),
     [
-        pytest.param("01:23:45:67:ab", False, id="pwc1_colons_few_hex"),
-        pytest.param("01:23:45:67:ab:zz", False, id="pwc2_colons_six_nonhex"),
-        pytest.param("01:23:45:67:89:ab:cd", False, id="pwc3_colons_many_hex"),
-        pytest.param("01-23-45-67-zz", False, id="pwc4_hyphens_few_nonhex"),
-        pytest.param("01-23-45-67-ab-CD", True, id="pwc5_hyphens_six_hex"),
-        pytest.param("01-23-45-67-89-ab-zz", False, id="pwc6_hyphens_many_nonhex"),
-        pytest.param("01:23-45:67-ab", False, id="pwc7_mixed_few_hex"),
-        pytest.param("01:23:45:67:ab-zz", False, id="pwc8_mixed_six_nonhex"),
-        pytest.param("01:23:45:67:89:ab-cd", False, id="pwc9_mixed_many_hex"),
-        pytest.param("01234567gz", False, id="pwc10_none_few_nonhex"),
-        pytest.param("01234567abCD", False, id="pwc11_none_six_hex"),
-        pytest.param("0123456789abgz", False, id="pwc12_none_many_nonhex"),
-        pytest.param("", False, id="empty_string"),
+        pytest.param(
+            "01:23:45:67:ab", 
+            False, 
+            id="pwc1_colons_few_hex"
+        ),
+        pytest.param(
+            "01:23:45:67:ab:zz", 
+            False, 
+            id="pwc2_colons_six_nonhex"
+        ),
+        pytest.param(
+            "01:23:45:67:89:ab:cd", 
+            False, 
+            id="pwc3_colons_many_hex"
+        ),
+        pytest.param(
+            "01-23-45-67-zz", 
+            False, 
+            id="pwc4_hyphens_few_nonhex"
+        ),
+        pytest.param(
+            "01-23-45-67-ab-CD", 
+            True, 
+            id="pwc5_hyphens_six_hex"
+        ),
+        pytest.param(
+            "01-23-45-67-89-ab-zz", 
+            False, 
+            id="pwc6_hyphens_many_nonhex"
+        ),
+        pytest.param(
+            "01:23-45:67-ab", 
+            False, 
+            id="pwc7_mixed_few_hex"
+        ),
+        pytest.param(
+            "01:23:45:67:ab-zz", 
+            False, 
+            id="pwc8_mixed_six_nonhex"
+        ),
+        pytest.param(
+            "01:23:45:67:89:ab-cd", 
+            False, 
+            id="pwc9_mixed_many_hex"
+        ),
+        pytest.param(
+            "01234567gz", 
+            False, 
+            id="pwc10_none_few_nonhex"
+        ),
+        pytest.param(
+            "01234567abCD", 
+            False, 
+            id="pwc11_none_six_hex"
+        ),
+        pytest.param(
+            "0123456789abgz", 
+            False, 
+            id="pwc12_none_many_nonhex"
+        ),
+        pytest.param(
+            "", 
+            False, 
+            id="empty_string"
+        ),
     ],
 )
 def test_mac_address_isp_pairwise_and_empty(value, is_valid):
@@ -102,10 +182,26 @@ def test_mac_address_isp_pairwise_and_empty(value, is_valid):
         # Predicate P1 (Section 2.4): A and B
         #   A: ":" in value
         #   B: "-" in value
-        pytest.param("01:23:45:67:89-ab", False, id="both_colon_and_hyphen"),  # A=T, B=T -> P1=T
-        pytest.param("01:23:45:67:ab:CD", True, id="only_colons_valid"),       # A=T, B=F -> P1=F
-        pytest.param("01-23-45-67-ab-CD", True, id="only_hyphens_valid"),      # A=F, B=T -> P1=F
-        pytest.param("01234567abCD", False, id="no_separators"),               # A=F, B=F -> P1=F
+        pytest.param(
+            "01:23:45:67:89-ab", 
+            False, 
+            id="both_colon_and_hyphen"
+        ),  # A=T, B=T -> P1=T
+        pytest.param(
+            "01:23:45:67:ab:CD", 
+            True, 
+            id="only_colons_valid"
+        ),       # A=T, B=F -> P1=F
+        pytest.param(
+            "01-23-45-67-ab-CD", 
+            True, 
+            id="only_hyphens_valid"
+        ),      # A=F, B=T -> P1=F
+        pytest.param(
+            "01234567abCD", 
+            False, 
+            id="no_separators"
+        ),      # A=F, B=F -> P1=F
     ],
 )
 def test_logic_coverage_separator_predicate(value, is_valid):
@@ -121,10 +217,26 @@ def test_logic_coverage_separator_predicate(value, is_valid):
     ("value", "is_valid"),
     [
         # Conditional return: re.fullmatch(...) if value else False
-        pytest.param("", False, id="empty_falsy"),
-        pytest.param("01:23:45:67:ab:CD", True, id="nonempty_valid_colons"),
-        pytest.param("01-23-45-67-ab-CD", True, id="nonempty_valid_hyphens"),
-        pytest.param("01:23:45:67:ab:zz", False, id="nonempty_invalid_format"),
+        pytest.param(
+            "", 
+            False, 
+            id="empty_falsy"
+        ),
+        pytest.param(
+            "01:23:45:67:ab:CD", 
+            True, 
+            id="nonempty_valid_colons"
+        ),
+        pytest.param(
+            "01-23-45-67-ab-CD", 
+            True, 
+            id="nonempty_valid_hyphens"
+        ),
+        pytest.param(
+            "01:23:45:67:ab:zz", 
+            False, 
+            id="nonempty_invalid_format"
+        ),
     ],
 )
 def test_logic_coverage_return_condition(value, is_valid):
@@ -145,52 +257,216 @@ def test_logic_coverage_return_condition(value, is_valid):
     ("value", "is_valid"),
     [
         # Hex character-class boundaries (0-9, A-F, a-f and adjacent ASCII chars)
-        pytest.param("00:00:00:00:00:00", True, id="all_zeros"),
-        pytest.param("99:99:99:99:99:99", True, id="all_nines"),
-        pytest.param("AA:BB:CC:DD:EE:FF", True, id="uppercase_hex"),
-        pytest.param("aa:bb:cc:dd:ee:ff", True, id="lowercase_hex"),
-        pytest.param("01:23:45:67:aB:Cd", True, id="mixed_case_hex"),
-        pytest.param("/0:00:00:00:00:00", False, id="before_zero_slash"),
-        pytest.param("0::00:00:00:00:00", False, id="colon_instead_of_digit"),
-        pytest.param("@0:00:00:00:00:00", False, id="before_upper_a_at"),
-        pytest.param("G0:00:00:00:00:00", False, id="after_upper_f_g"),
-        pytest.param("`0:00:00:00:00:00", False, id="before_lower_a_backtick"),
-        pytest.param("g0:00:00:00:00:00", False, id="after_lower_f_g"),
-        pytest.param("0g:23:45:67:89:ab", False, id="bad_hex_second_char"),
-        pytest.param("01:23:45:67:89:G0", False, id="bad_hex_last_group_first"),
-        pytest.param("01:23:45:67:89:aG", False, id="bad_hex_last_group_second"),
+        pytest.param(
+            "00:00:00:00:00:00", 
+            True, 
+            id="all_zeros"
+        ),
+        pytest.param(
+            "99:99:99:99:99:99", 
+            True, 
+            id="all_nines"
+        ),
+        pytest.param(
+            "AA:BB:CC:DD:EE:FF", 
+            True, 
+            id="uppercase_hex"
+        ),
+        pytest.param(
+            "aa:bb:cc:dd:ee:ff", 
+            True, 
+            id="lowercase_hex"
+        ),
+        pytest.param(
+            "01:23:45:67:aB:Cd", 
+            True, 
+            id="mixed_case_hex"
+        ),
+        pytest.param(
+            "/0:00:00:00:00:00", 
+            False, 
+            id="before_zero_slash"
+        ),
+        pytest.param(
+            "0::00:00:00:00:00", 
+            False, 
+            id="colon_instead_of_digit"
+        ),
+        pytest.param(
+            "@0:00:00:00:00:00", 
+            False, 
+            id="before_upper_a_at"
+        ),
+        pytest.param(
+            "G0:00:00:00:00:00", 
+            False, 
+            id="after_upper_f_g"
+        ),
+        pytest.param(
+            "`0:00:00:00:00:00", 
+            False, 
+            id="before_lower_a_backtick"
+        ),
+        pytest.param(
+            "g0:00:00:00:00:00", 
+            False, 
+            id="after_lower_f_g"
+        ),
+        pytest.param(
+            "0g:23:45:67:89:ab", 
+            False, 
+            id="bad_hex_second_char"
+        ),
+        pytest.param(
+            "01:23:45:67:89:G0", 
+            False, 
+            id="bad_hex_last_group_first"
+        ),
+        pytest.param(
+            "01:23:45:67:89:aG", 
+            False, 
+            id="bad_hex_last_group_second"
+        ),
         # Group-size {2} and group-count {5} boundaries
-        pytest.param("1:23:45:67:89:ab", False, id="one_digit_first_group"),
-        pytest.param("01:2:45:67:89:ab", False, id="one_digit_middle_group"),
-        pytest.param("01:23:45:67:89:a", False, id="one_digit_last_group"),
-        pytest.param("012:23:45:67:89:ab", False, id="three_digits_first_group"),
-        pytest.param("01:23:45:67:89:abc", False, id="three_digits_last_group"),
-        pytest.param("01:23:45:67:89", False, id="five_groups"),
-        pytest.param("01:23:45:67:89:ab:cd", False, id="seven_groups"),
-        pytest.param("01:23:45:67:89:ab:cd:ef", False, id="eui64_eight_groups"),
+        pytest.param(
+            "1:23:45:67:89:ab", 
+            False, 
+            id="one_digit_first_group"
+        ),
+        pytest.param(
+            "01:2:45:67:89:ab", 
+            False, 
+            id="one_digit_middle_group"
+        ),
+        pytest.param(
+            "01:23:45:67:89:a", 
+            False, 
+            id="one_digit_last_group"
+        ),
+        pytest.param(
+            "012:23:45:67:89:ab", 
+            False, 
+            id="three_digits_first_group"
+        ),
+        pytest.param(
+            "01:23:45:67:89:abc", 
+            False, 
+            id="three_digits_last_group"
+        ),
+        pytest.param(
+            "01:23:45:67:89", 
+            False, 
+            id="five_groups"
+        ),
+        pytest.param(
+            "01:23:45:67:89:ab:cd", 
+            False, 
+            id="seven_groups"
+        ),
+        pytest.param(
+            "01:23:45:67:89:ab:cd:ef", 
+            False, 
+            id="eui64_eight_groups"
+        ),
         # Leading, trailing, and repeated separators
-        pytest.param(":01:23:45:67:89:ab", False, id="leading_colon"),
-        pytest.param("01:23:45:67:89:ab:", False, id="trailing_colon"),
-        pytest.param("01:23::45:67:89:ab", False, id="double_colon"),
-        pytest.param("-01-23-45-67-89-ab", False, id="leading_hyphen"),
-        pytest.param("01-23-45-67-89-ab-", False, id="trailing_hyphen"),
-        pytest.param("01-23--45-67-89-ab", False, id="double_hyphen"),
+        pytest.param(
+            ":01:23:45:67:89:ab", 
+            False, 
+            id="leading_colon"
+        ),
+        pytest.param(
+            "01:23:45:67:89:ab:", 
+            False, 
+            id="trailing_colon"
+        ),
+        pytest.param(
+            "01:23::45:67:89:ab", 
+            False, 
+            id="double_colon"
+        ),
+        pytest.param(
+            "-01-23-45-67-89-ab", 
+            False, 
+            id="leading_hyphen"
+        ),
+        pytest.param(
+            "01-23-45-67-89-ab-", 
+            False, 
+            id="trailing_hyphen"
+        ),
+        pytest.param(
+            "01-23--45-67-89-ab", 
+            False, 
+            id="double_hyphen"
+        ),
         # Unsupported MAC notations
-        pytest.param("0123.4567.89ab", False, id="cisco_dots"),
-        pytest.param("0123456789ab", False, id="bare_hex"),
-        pytest.param("01 23 45 67 89 ab", False, id="spaces"),
-        pytest.param("01_23_45_67_89_ab", False, id="underscores"),
+        pytest.param(
+            "0123.4567.89ab", 
+            False, 
+            id="cisco_dots"
+        ),
+        pytest.param(
+            "0123456789ab", 
+            False, 
+            id="bare_hex"
+        ),
+        pytest.param(
+            "01 23 45 67 89 ab", 
+            False, 
+            id="spaces"
+        ),
+        pytest.param(
+            "01_23_45_67_89_ab", 
+            False, 
+            id="underscores"
+        ),
         # Whitespace, newline, and anchor mutation killers (fullmatch vs match)
-        pytest.param(" 01:23:45:67:89:ab", False, id="leading_space"),
-        pytest.param("01:23:45:67:89:ab ", False, id="trailing_space"),
-        pytest.param("01:23:45:67:89:ab\n", False, id="trailing_newline"),
-        pytest.param("xx01:23:45:67:89:ab", False, id="leading_text"),
-        pytest.param("01:23:45:67:89:abxx", False, id="trailing_text"),
+        pytest.param(
+            " 01:23:45:67:89:ab", 
+            False, 
+            id="leading_space"
+        ),
+        pytest.param(
+            "01:23:45:67:89:ab ", 
+            False, 
+            id="trailing_space"
+        ),
+        pytest.param(
+            "01:23:45:67:89:ab\n", 
+            False, 
+            id="trailing_newline"
+        ),
+        pytest.param(
+            "xx01:23:45:67:89:ab", 
+            False, 
+            id="leading_text"
+        ),
+        pytest.param(
+            "01:23:45:67:89:abxx", 
+            False, 
+            id="trailing_text"
+        ),
         # Mixed-separator positions
-        pytest.param("01:23:45:67:89-ab", False, id="mixed_colon_then_hyphen"),
-        pytest.param("01-23-45-67-89:ab", False, id="mixed_hyphen_then_colon"),
-        pytest.param("01:23-45:67-89:ab", False, id="mixed_alternating"),
-        pytest.param("01:23:45:67:89:ab-", False, id="mixed_trailing_hyphen"),
+        pytest.param(
+            "01:23:45:67:89-ab", 
+            False, 
+            id="mixed_colon_then_hyphen"
+        ),
+        pytest.param(
+            "01-23-45-67-89:ab", 
+            False, 
+            id="mixed_hyphen_then_colon"
+        ),
+        pytest.param(
+            "01:23-45:67-89:ab", 
+            False, 
+            id="mixed_alternating"
+        ),
+        pytest.param(
+            "01:23:45:67:89:ab-", 
+            False, 
+            id="mixed_trailing_hyphen"
+        ),
     ],
 )
 def test_mac_address_boundaries_and_format(value, is_valid):
