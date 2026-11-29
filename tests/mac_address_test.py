@@ -1,6 +1,3 @@
-#TODO
-
-
 """Tests for validators.mac_address using ISP, Logic Coverage, and boundary/branch checks."""
 
 import pytest

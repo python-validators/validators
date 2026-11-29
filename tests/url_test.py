@@ -1,6 +1,4 @@
-#TODO
-# 
-# """Tests for validators.url using ISP, Logic Coverage, and boundary/branch checks."""
+"""Tests for validators.url using ISP, Logic Coverage, and boundary/branch checks."""
 
 import pytest
 

@@ -755,3 +755,34 @@ def test_domain_iana_tld_lookup_variants(value, rfc_1034, is_valid):
         assert result is True
     else:
         _assert_invalid(result)
+
+@pytest.mark.parametrize(
+    ("value", "is_valid"),
+    [
+        pytest.param(
+            "example.io",
+            True,
+            id="tld_full_cache_valid_io",
+        ),
+        pytest.param(
+            "example.xyz",
+            True,
+            id="tld_full_cache_valid_xyz",
+        ),
+        pytest.param(
+            "example.notarealtld",
+            False,
+            id="tld_full_cache_invalid_tld",
+        ),
+    ],
+)
+def test_domain_iana_tld_full_cache(monkeypatch, value, is_valid):
+    """Verify the PYVLD_CACHE_TLD path: the full TLD cache is built and used for lookups."""
+    monkeypatch.setenv("PYVLD_CACHE_TLD", "True")
+    monkeypatch.setattr(_IanaTLD, "_full_cache", None)
+    for _ in range(2):  # first lookup builds the cache, second lookup reuses it
+        result = domain(value, consider_tld=True)
+        if is_valid:
+            assert result is True
+        else:
+            _assert_invalid(result)
