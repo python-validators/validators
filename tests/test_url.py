@@ -299,3 +299,16 @@ def test_returns_true_on_valid_top_level_domain_url(value: str):
 def test_returns_failed_validation_on_invalid_top_level_domain_url(value: str):
     """Test returns failed validation on url with a TLD not allowed by IANA."""
     assert isinstance(url(value, consider_tld=True), ValidationError)
+
+
+@pytest.mark.parametrize(
+    "value", ['http://\u0100"evil@example.com/', "http://\u0100\\evil@example.com/"]
+)
+def test_url_rejects_malformed_extended_latin_username(value: str):
+    """Reject usernames whose extended Latin prefix hides invalid characters."""
+    assert isinstance(url(value), ValidationError)
+
+
+def test_url_accepts_extended_latin_username():
+    """Accept usernames made of extended Latin characters."""
+    assert url("http://\u0100\u0101@example.com/")
