@@ -261,6 +261,22 @@ def test_url_accepts_percent_encoded_controls(encoded: str, template: str):
 
 @pytest.mark.parametrize(
     "value",
+    [
+        "http://a:b:c%0A@example.com",
+        "http://a:b:c%0a@example.com",
+        "https://user:pass:word%0A@example.com:8080/",
+        "http://a:b:c%0Ad@example.com",
+        "http://%0A:b:c@example.com",
+        "http://a:b:c%0A%0A@example.com",
+    ],
+)
+def test_returns_failed_validation_on_newline_in_decoded_userinfo(value: str):
+    """Test returns failed validation on a percent-encoded newline in a multi-colon userinfo."""
+    assert isinstance(url(value), ValidationError)
+
+
+@pytest.mark.parametrize(
+    "value",
     ["https://example.\uff43\uff4f\uff4d/", "https://exam\u00adple.com/", "http://\u017ferver/"],
 )
 def test_returns_failed_validation_on_idna_mapped_lookalike_url(value: str):
