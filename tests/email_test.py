@@ -1,3 +1,5 @@
+"""Tests for validators.email using ISP, Logic Coverage, and boundary/branch checks."""
+
 import pytest
 
 from validators.email import email

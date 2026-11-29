@@ -1,3 +1,5 @@
+"""Tests for validators.country (country_code, calling_code, and currency) using ISP, Logic Coverage, and boundary/branch checks."""
+
 import pytest
 
 from validators.country import _get_code_type, calling_code, country_code, currency

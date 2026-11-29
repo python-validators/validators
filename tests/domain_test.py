@@ -1,3 +1,5 @@
+"""Tests for validators.domain using ISP, Logic Coverage, and boundary/branch checks."""
+
 import pytest
 
 from validators.domain import _IanaTLD, domain
