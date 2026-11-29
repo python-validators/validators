@@ -280,3 +280,24 @@ def test_length_boundaries_and_edge_cases(value, min_val, max_val, is_valid):
         assert result is True
     else:
         _assert_invalid(result)
+
+@pytest.mark.parametrize(
+    ("kwargs", "reason"),
+    [
+        pytest.param(
+            {"min_val": -1},
+            "Length cannot be negative. `min_val` is less than zero.",
+            id="min_val_negative_reason",
+        ),
+        pytest.param(
+            {"max_val": -1},
+            "Length cannot be negative. `max_val` is less than zero.",
+            id="max_val_negative_reason",
+        ),
+    ],
+)
+def test_length_negative_bound_error_message(kwargs, reason):
+    """Verify the error reason names which bound was negative."""
+    result = length("abc", **kwargs)
+    _assert_invalid(result)
+    assert result.reason == reason

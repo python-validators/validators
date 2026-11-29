@@ -16,7 +16,6 @@ def _assert_invalid(result) -> None:
 # 1. ISP: Argument type (Table 2 - All validators)
 # ---------------------------------------------------------------------------
 
-
 @pytest.mark.parametrize(
     ("value", "is_valid"),
     [
@@ -853,6 +852,34 @@ def test_url_schemes(value, is_valid):
 )
 def test_url_auth_netloc_path_and_fragment_edges(value, is_valid):
     """Test auth segments, urlsplit ValueError handling, port bounds, paths, and fragments."""
+    result = url(value)
+    if is_valid:
+        assert result is True
+    else:
+        _assert_invalid(result)
+
+@pytest.mark.parametrize(
+    ("value", "is_valid"),
+    [
+        pytest.param(
+            "http://example.notarealtld", 
+            True, 
+            id="consider_tld_off_by_default"
+        ),
+        pytest.param(
+            "http://example.com./", 
+            False, 
+            id="rfc_1034_off_by_default"
+        ),
+        pytest.param(
+            "http://_sip._tcp.example.com", 
+            False, 
+            id="rfc_2782_off_by_default"
+        ),
+    ],
+)
+def test_url_option_flags_off_by_default(value, is_valid):
+    """Verify that consider_tld, rfc_1034, and rfc_2782 are off when not given."""
     result = url(value)
     if is_valid:
         assert result is True

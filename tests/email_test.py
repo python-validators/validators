@@ -810,3 +810,42 @@ def test_email_boundaries_and_local_part_regex(value, kwargs, is_valid):
         assert result is True
     else:
         _assert_invalid(result)
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        pytest.param(
+            "user@localhost", 
+            id="simple_host_off_by_default"
+        ),
+        pytest.param(
+            "user@_sip._tcp.example.com", 
+            id="rfc_2782_off_by_default"
+        ),
+        pytest.param(
+            "user@example.com.", 
+            id="rfc_1034_off_by_default"
+        ),
+    ],
+)
+def test_email_option_flags_off_by_default(value):
+    """Verify that simple_host, rfc_1034, and rfc_2782 are off when not given."""
+    _assert_invalid(email(value))
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        pytest.param(
+            "user@[X192.168.0.1]", 
+            id="extra_char_after_open_bracket"
+        ),
+        pytest.param(
+            "user@[2001:db8::1X]", 
+            id="extra_char_before_close_bracket"
+        ),
+    ],
+)
+def test_email_bracketed_ip_with_extra_character(value):
+    """Verify that only the brackets are removed from a bracketed IP literal."""
+    _assert_invalid(email(value, ipv4_address=True, ipv6_address=True))

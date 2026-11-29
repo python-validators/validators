@@ -788,3 +788,21 @@ def test_domain_iana_tld_full_cache(monkeypatch, value, is_valid):
             assert result is True
         else:
             _assert_invalid(result)
+    assert _IanaTLD._full_cache is not None
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        pytest.param(
+            "example.com.", 
+            id="rfc_1034_off_by_default"
+        ),
+        pytest.param(
+            "_sip._tcp.example.com", 
+            id="rfc_2782_off_by_default"
+        ),
+    ],
+)
+def test_domain_option_flags_off_by_default(value):
+    """Verify that rfc_1034 and rfc_2782 are off when not given."""
+    _assert_invalid(domain(value))

@@ -1,8 +1,20 @@
 """Tests for validators.country (country_code, calling_code, and currency) using ISP, Logic Coverage, and boundary/branch checks."""
 
+import re
+
 import pytest
 
-from validators.country import _get_code_type, calling_code, country_code, currency
+from validators.country import (
+    _alpha3_to_alpha2,
+    _calling_codes,
+    _currency_iso4217,
+    _get_code_type,
+    _numeric,
+    calling_code,
+    country_code,
+    currency,
+)
+
 from validators.utils import ValidationError
 
 _BYTES_AUTO_DETECT_XFAIL = pytest.mark.xfail(
@@ -1487,3 +1499,42 @@ def test_currency_invalid_edge_cases(
         currency(value, skip_symbols=skip_symbols, ignore_case=ignore_case),
         False,
     )
+
+@pytest.mark.parametrize(
+    ("entries", "pattern"),
+    [
+        pytest.param(
+            _alpha3_to_alpha2.keys(), 
+            r"[A-Z]{3}", 
+            id="alpha3_keys"
+        ),
+        pytest.param(
+            _alpha3_to_alpha2.values(), 
+            r"[A-Z]{2}", 
+            id="alpha2_values"
+        ),
+        pytest.param(
+            _calling_codes.keys(), 
+            r"[A-Z]{3}", 
+            id="calling_code_keys"
+        ),
+        pytest.param(
+            _calling_codes.values(), 
+            r"\+\d{1,4}(-\d+)?", 
+            id="calling_code_values"
+        ),
+        pytest.param(
+            _numeric, 
+            r"\d{3}", 
+            id="numeric_codes"
+        ),
+        pytest.param(
+            _currency_iso4217, 
+            r"[A-Z]{3}", 
+            id="currency_codes"
+        ),
+    ],
+)
+def test_country_table_entry_format(entries, pattern):
+    """Verify every entry in the country lookup tables has the expected ISO format."""
+    assert [entry for entry in entries if not re.fullmatch(pattern, entry)] == []

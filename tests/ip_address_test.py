@@ -1167,3 +1167,22 @@ def test_ipv6_boundaries_and_structure(value, kwargs, is_valid):
         assert result is True
     else:
         _assert_invalid(result)
+
+@pytest.mark.parametrize(
+    ("func", "value"),
+    [
+        pytest.param(
+            ipv4, 
+            "192.168.0.1/24", 
+            id="ipv4_default_host_bit_allows_host_bits"
+        ),
+        pytest.param(
+            ipv6, 
+            "2001:db8::1/32", 
+            id="ipv6_default_host_bit_allows_host_bits"
+        ),
+    ],
+)
+def test_ip_default_host_bit_allows_host_bits(func, value):
+    """Verify that host bits are accepted when host_bit is not given."""
+    assert func(value) is True
