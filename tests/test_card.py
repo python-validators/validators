@@ -57,6 +57,18 @@ def test_returns_failed_on_valid_card_number(value: str):
     assert isinstance(card_number(value), ValidationError)
 
 
+@pytest.mark.parametrize(
+    "value",
+    [
+        "\u0664\u0662\u0664\u0662\u0664\u0662\u0664\u0662\u0664\u0662\u0664\u0662\u0664\u0662",
+        "\uff14\uff12\uff14\uff12\uff14\uff12\uff14\uff12\uff14\uff12\uff14\uff12",
+    ],
+)
+def test_rejects_non_ascii_digits(value: str):
+    """Test rejects card numbers containing non-ASCII decimal digits."""
+    assert isinstance(card_number(value), ValidationError)
+
+
 @pytest.mark.parametrize("value", visa_cards)
 def test_returns_true_on_valid_visa(value: str):
     """Test returns true on valid visa."""
