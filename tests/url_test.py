@@ -66,30 +66,8 @@ def test_url_argument_types(value, is_valid):
 
 
 # ---------------------------------------------------------------------------
-# 2. ISP: Pairwise Coverage (PWC) & Option Flags (Table 2 - url)
+# 2. ISP: Pairwise Coverage (PWC) & Option Flags
 # ---------------------------------------------------------------------------
-# ACoC across (Scheme [3] x Host form [5] x Whitespace/control [2]) alone yields
-# 30 combinations (> 20), before adding option flags. These 15 tests cover every
-# pair across all three Table 2 url characteristics:
-#
-#   ID    | Scheme  | Host form          | Whitespace / control
-#   ------+---------+--------------------+---------------------
-#   pwc1  | Valid   | Hostname           | Absent
-#   pwc2  | Valid   | IPv4               | Absent
-#   pwc3  | Valid   | IPv6               | Present
-#   pwc4  | Valid   | Empty or localhost | Absent
-#   pwc5  | Valid   | Missing            | Present
-#   pwc6  | Invalid | Hostname           | Present
-#   pwc7  | Invalid | IPv4               | Present
-#   pwc8  | Invalid | IPv6               | Absent
-#   pwc9  | Invalid | Empty or localhost | Present
-#   pwc10 | Invalid | Missing            | Absent
-#   pwc11 | file    | Hostname           | Present
-#   pwc12 | file    | IPv4               | Present
-#   pwc13 | file    | IPv6               | Absent
-#   pwc14 | file    | Empty or localhost | Absent
-#   pwc15 | file    | Missing            | Absent
-
 
 @pytest.mark.parametrize(
     ("value", "is_valid"),

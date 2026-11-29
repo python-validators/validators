@@ -67,27 +67,8 @@ def test_mac_address_argument_types(value, is_valid):
 
 
 # ---------------------------------------------------------------------------
-# 2. ISP: Pairwise Coverage (PWC) & Emptiness (Table 2 - mac_address)
+# 2. ISP: Pairwise Coverage (PWC) & Emptinesss
 # ---------------------------------------------------------------------------
-# Because non-empty ACoC across (Separators [4] x Group count [3] x Hex validity [2])
-# yields 24 combinations (> 20), these 12 tests form a minimal Pairwise Covering
-# Array covering every parameter pair, plus the Emptiness block:
-#
-#   ID     | Separators  | Group count  | Hex validity
-#   -------+-------------+--------------+-------------
-#   pwc1   | All colons  | Too few      | All hex
-#   pwc2   | All colons  | Exactly six  | Non-hex
-#   pwc3   | All colons  | Too many     | All hex
-#   pwc4   | All hyphens | Too few      | Non-hex
-#   pwc5   | All hyphens | Exactly six  | All hex
-#   pwc6   | All hyphens | Too many     | Non-hex
-#   pwc7   | Mixed       | Too few      | All hex
-#   pwc8   | Mixed       | Exactly six  | Non-hex
-#   pwc9   | Mixed       | Too many     | All hex
-#   pwc10  | None        | Too few      | Non-hex
-#   pwc11  | None        | Exactly six  | All hex
-#   pwc12  | None        | Too many     | Non-hex
-
 
 @pytest.mark.parametrize(
     ("value", "is_valid"),

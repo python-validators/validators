@@ -150,25 +150,8 @@ def test_ip_truthy_int_attribute_error_defect(func, kwargs):
 
 
 # ---------------------------------------------------------------------------
-# 2. ISP: Pairwise Coverage (PWC) & Option Flag Matching (Table 2 - ipv4 / ipv6)
+# 2. ISP: Pairwise Coverage (PWC) & Option Flag Matching
 # ---------------------------------------------------------------------------
-# Because ACoC across ipv4 characteristics (Octet count [3] x private flag [3]
-# x Octet value [2] x Address class [2] x cidr [2] x strict [2] x host_bit [2])
-# yields 288 combinations (> 20), these 9 tests form a Pairwise Covering Array
-# covering every parameter pair across all 7 ipv4 characteristics:
-#
-#   ID   | Octets | private | Value | Class | cidr | strict | host_bit
-#   -----+--------+---------+-------+-------+------+--------+---------
-#   pwc1 | few    | None    | 0-255 | priv  | T    | T      | T
-#   pwc2 | few    | True    | 256+  | pub   | F    | T      | T
-#   pwc3 | few    | False   | 0-255 | priv  | F    | F      | F
-#   pwc4 | four   | None    | 0-255 | pub   | F    | F      | F
-#   pwc5 | four   | True    | 0-255 | priv  | T    | T      | F
-#   pwc6 | four   | False   | 256+  | priv  | T    | T      | T
-#   pwc7 | many   | None    | 256+  | priv  | T    | T      | F
-#   pwc8 | many   | True    | 0-255 | priv  | F    | F      | T
-#   pwc9 | many   | False   | 256+  | pub   | T    | F      | F
-
 
 @pytest.mark.parametrize(
     ("value", "private", "cidr", "strict", "host_bit", "is_valid"),
@@ -391,22 +374,6 @@ def test_ipv4_isp_option_flags(value, kwargs, is_valid):
         assert result is True
     else:
         _assert_invalid(result)
-
-
-# Because ipv6 (Hex group form [4] x cidr [2] x strict [2] x host_bit [2]) yields
-# 32 combinations (> 20), these 8 tests provide Pairwise Coverage (PWC) for ipv6:
-#
-#   ID   | Form             | cidr | strict | host_bit
-#   -----+------------------+------+--------+---------
-#   pwc1 | compressed hex   | T    | F      | T
-#   pwc2 | compressed hex   | F    | T      | F
-#   pwc3 | ipv4-mapped      | T    | T      | F
-#   pwc4 | ipv4-mapped      | F    | F      | T
-#   pwc5 | too few groups   | T    | T      | T
-#   pwc6 | too few groups   | F    | F      | F
-#   pwc7 | too many groups  | T    | F      | F
-#   pwc8 | non-hex digit    | F    | T      | T
-
 
 @pytest.mark.parametrize(
     ("value", "cidr", "strict", "host_bit", "is_valid"),
