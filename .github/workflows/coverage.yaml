@@ -1,0 +1,5 @@
+- name: Coverage
+  run: |
+    pip install coverage pytest
+    coverage run --branch --source=validators.card,validators.country,validators.domain,validators.email,validators.ip_address,validators.length,validators.mac_address,validators.url -m pytest tests/
+    coverage report -m --format=markdown >> "$GITHUB_STEP_SUMMARY"
