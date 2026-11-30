@@ -1,4 +1,5 @@
-"""Tests for validators.card (card_number and the issuer validators) using ISP, Logic Coverage, and boundary/branch checks."""
+"""Tests for validators.card (card_number and the issuer validators) 
+using ISP, Logic Coverage, and boundary/branch checks."""
 
 import pytest
 

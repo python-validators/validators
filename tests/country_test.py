@@ -1,4 +1,5 @@
-"""Tests for validators.country (country_code, calling_code, and currency) using ISP, Logic Coverage, and boundary/branch checks."""
+"""Tests for validators.country (country_code, calling_code, and currency) 
+using ISP, Logic Coverage, and boundary/branch checks."""
 
 import re
 
@@ -14,7 +15,6 @@ from validators.country import (
     country_code,
     currency,
 )
-
 from validators.utils import ValidationError
 
 _BYTES_AUTO_DETECT_XFAIL = pytest.mark.xfail(
@@ -1121,6 +1121,7 @@ def test_currency_invalid_type_with_skip_symbols_false() -> None:
 )
 
 def test_calling_code_valid_boundaries(value: str) -> None:
+    """Test calling_code with valid boundary values from _calling_codes."""
     assert calling_code(value) is True
 
 
@@ -1163,6 +1164,7 @@ def test_calling_code_valid_boundaries(value: str) -> None:
 )
 
 def test_calling_code_invalid_formatting(value: str) -> None:
+    """Test calling_code with invalid formatting edge cases."""
     _assert_result(calling_code(value), False)
 
 
@@ -1245,6 +1247,7 @@ def test_country_code_defaults_are_auto_and_case_sensitive() -> None:
 def test_country_code_valid_boundaries_and_case(
     value: str, iso_format: str, ignore_case: bool
 ) -> None:
+    """Test country_code with valid boundary values from _alpha2, _alpha3, and _numeric."""
     assert country_code(value, iso_format=iso_format, ignore_case=ignore_case) is True
 
 
@@ -1359,6 +1362,7 @@ def test_country_code_valid_boundaries_and_case(
 def test_country_code_invalid_cross_format_and_edge_cases(
     value: str, iso_format: str, ignore_case: bool
 ) -> None:
+    """Test country_code with invalid cross-format and edge cases."""
     _assert_result(
         country_code(value, iso_format=iso_format, ignore_case=ignore_case),
         False,
@@ -1436,6 +1440,7 @@ def test_currency_defaults_skip_symbols_and_case_sensitive() -> None:
 def test_currency_valid_boundaries_and_symbols(
     value: str, skip_symbols: bool, ignore_case: bool
 ) -> None:
+    """Test currency with valid boundary values from _currency_iso4217 and _currency_symbols."""
     assert currency(value, skip_symbols=skip_symbols, ignore_case=ignore_case) is True
 
 
@@ -1495,6 +1500,7 @@ def test_currency_valid_boundaries_and_symbols(
 def test_currency_invalid_edge_cases(
     value: str, skip_symbols: bool, ignore_case: bool
 ) -> None:
+    """Test currency with invalid edge cases."""
     _assert_result(
         currency(value, skip_symbols=skip_symbols, ignore_case=ignore_case),
         False,

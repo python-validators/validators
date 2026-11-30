@@ -1,4 +1,5 @@
-"""Tests for validators.ip_address (ipv4 and ipv6) using ISP, Logic Coverage, and boundary checks."""
+"""Tests for validators.ip_address (ipv4 and ipv6) 
+using ISP, Logic Coverage, and boundary checks."""
 
 import pytest
 
@@ -548,7 +549,8 @@ def test_ipv6_isp_option_flags(value, kwargs, is_valid):
     ("value", "private", "is_valid"),
     [
         # Predicate P1 (_check_private_ip): A or B or C
-        #   A: any(value.startswith(l_bit) for l_bit in {"10.", "192.168.", "169.254.", "127.", "0.0.0.0"})
+        #   A: any(value.startswith(l_bit) for l_bit in 
+        #   {"10.", "192.168.", "169.254.", "127.", "0.0.0.0"})
         #   B: re.match(r"^172\.(?:1[6-9]|2\d|3[0-1])\.", value)
         #   C: re.match(r"^(?:22[4-9]|23[0-9]|24[0-9]|25[0-5])\.", value)
         #
