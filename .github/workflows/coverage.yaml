@@ -1,0 +1,21 @@
+name: Coverage
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -e . pytest coverage
+      - name: Coverage
+        run: |
+          coverage run --branch --source=validators.card,validators.country,validators.domain,validators.email,validators.ip_address,validators.length,validators.mac_address,validators.url -m pytest tests/
+          coverage report -m --format=markdown >> "$GITHUB_STEP_SUMMARY"
