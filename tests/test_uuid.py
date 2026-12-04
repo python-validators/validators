@@ -2,7 +2,7 @@
 
 # standard
 from typing import Union
-from uuid import UUID, uuid4
+from uuid import UUID, uuid1, uuid4
 
 # external
 import pytest
@@ -32,6 +32,10 @@ def test_returns_true_on_valid_uuid(value: Union[str, UUID]):
         ("2bc1c94f-0deb-43e9-92a1-4775189ec9f",),
         ("gbc1c94f-0deb-43e9-92a1-4775189ec9f8",),
         ("2bc1c94f 0deb-43e9-92a1-4775189ec9f8",),
+        ("00000000-0000-0000-0000-000000000000",),
+        ("2bc1c94f-0deb-13e9-92a1-4775189ec9f8",),
+        ("ffffffff-ffff-ffff-ffff-ffffffffffff",),
+        (uuid1(),),
     ],
 )
 def test_returns_failed_validation_on_invalid_uuid(value: Union[str, UUID]):
