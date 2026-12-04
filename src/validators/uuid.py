@@ -1,7 +1,6 @@
 """UUID."""
 
 # standard
-import re
 from typing import Union
 from uuid import UUID
 
@@ -34,10 +33,8 @@ def uuid(value: Union[str, UUID], /):
     if not value:
         return False
     if isinstance(value, UUID):
-        return True
+        return value.version == 4
     try:
-        return UUID(value) or re.match(
-            r"^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$", value
-        )
+        return UUID(value).version == 4
     except ValueError:
         return False
