@@ -191,6 +191,10 @@ def test_returns_true_on_valid_private_ipv6_address(address: str):
         # IPv4-mapped addresses follow the IPv4 address they embed
         "::ffff:1.1.1.1",
         "::ffff:192.169.1.1",
+        # documentation ranges are public on both sides, as 192.0.2.0/24 is for ipv4()
+        "2001:db8::1",
+        "2001:db8::/32",
+        "::ffff:192.0.2.1",
     ],
 )
 def test_returns_true_on_valid_public_ipv6_address(address: str):

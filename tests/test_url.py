@@ -148,6 +148,7 @@ def test_private_flag_applies_to_private_ipv6_hosts(value: str):
         "http://[2001:4860:4860::8888]/",
         "http://[2606:4700:4700::1111]:443/dns-query",
         "http://[::ffff:1.1.1.1]/",
+        "http://[2001:db8::1]/",
     ],
 )
 def test_private_flag_applies_to_public_ipv6_hosts(value: str):
