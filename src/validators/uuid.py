@@ -31,7 +31,7 @@ def uuid(value: Union[str, UUID], /):
         (Literal[True]): If `value` is a valid UUID.
         (ValidationError): If `value` is an invalid UUID.
     """
-    if not value:
+    if not isinstance(value, (str, UUID)) or not value:  # type: ignore
         return False
     if isinstance(value, UUID):
         return True

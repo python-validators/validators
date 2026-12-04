@@ -32,6 +32,8 @@ def test_returns_true_on_valid_uuid(value: Union[str, UUID]):
         ("2bc1c94f-0deb-43e9-92a1-4775189ec9f",),
         ("gbc1c94f-0deb-43e9-92a1-4775189ec9f8",),
         ("2bc1c94f 0deb-43e9-92a1-4775189ec9f8",),
+        (1,),
+        (object(),),
     ],
 )
 def test_returns_failed_validation_on_invalid_uuid(value: Union[str, UUID]):

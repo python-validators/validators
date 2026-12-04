@@ -52,7 +52,7 @@ def cron(value: str, /):
         (Literal[True]): If `value` is a valid cron string.
         (ValidationError): If `value` is an invalid cron string.
     """
-    if not value:
+    if not isinstance(value, str) or not value:  # type: ignore
         return False
 
     try:
