@@ -21,6 +21,7 @@ from validators import ValidationError, email
         ("łemłail@here.com",),
         ("email@localdomain.org",),
         ('"\\\011"@here.com',),
+        ('"john doe"@example.com',),
     ],
 )
 def test_returns_true_on_valid_email(value: str):
@@ -51,6 +52,8 @@ def test_returns_true_on_valid_email(value: str):
         # Non-quoted space/semicolon not allowed
         ("stephen smith@example.com",),
         ("stephen;smith@example.com",),
+        ("\u00a0@example.com",),
+        ("a\u00a0b@example.com",),
     ],
 )
 def test_returns_failed_validation_on_invalid_email(value: str):
