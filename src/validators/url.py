@@ -14,8 +14,10 @@ from .utils import validator
 @lru_cache
 def _username_regex():
     return re.compile(
-        # extended latin
+        # extended latin first, then anything the non-quoted-string below accepts
         r"(^[\u0100-\u017F\u0180-\u024F]"
+        + r"([\u00A0-\u00FF\u0100-\u017F\u0180-\u024F"
+        + r"\001-\010\013\014\016-\037!#-\[\]-\177]|\\[\011.])*$"
         # dot-atom
         + r"|[-!#$%&'*+/=?^_`{}|~0-9a-z]+(\.[-!#$%&'*+/=?^_`{}|~0-9a-z]+)*$"
         # non-quoted-string
@@ -78,11 +80,11 @@ def _validate_auth_segment(value: str):
     if (colon_count := value.count(":")) > 1:
         # everything before @ is then considered as a username
         # this is a bad practice, but syntactically valid URL
-        return _username_regex().match(unquote(value))
+        return _username_regex().fullmatch(unquote(value))
     if colon_count < 1:
-        return _username_regex().match(value)
+        return _username_regex().fullmatch(value)
     username, password = value.rsplit(":", 1)
-    return _username_regex().match(username) and all(
+    return _username_regex().fullmatch(username) and all(
         char_to_avoid not in password for char_to_avoid in ("/", "?", "#", "@")
     )
 
