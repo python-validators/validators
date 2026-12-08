@@ -19,6 +19,8 @@ from validators import ValidationError, hostname
         ("this-pc.", True, False),
         ("ie.", True, False),
         # hostname w/ optional ports
+        ("example.com:080", False, False),
+        ("example.com:00001", False, False),
         ("example.com:4444", False, False),
         ("kräuter.com.", True, False),
         ("xn----gtbspbbmkef.xn--p1ai:65535", False, False),
@@ -29,6 +31,7 @@ from validators import ValidationError, hostname
         ("123.5.77.88:31000", False, False),
         ("12.12.12.12:5353", False, False),
         # ipv6 addr w/ optional ports
+        ("[::1]:0065535", False, False),
         ("[::1]:22", False, False),
         ("[dead:beef:0:0:0:0000:42:1]:5731", False, False),
         ("[0:0:0:0:0:ffff:1.2.3.4]:80", False, False),
@@ -51,6 +54,8 @@ def test_returns_true_on_valid_hostname(value: str, rfc_1034: bool, rfc_2782: bo
         # trailing dot is only allowed with rfc_1034; see #442
         ("this-pc.", False, False),
         # bad (hostname w/ optional ports)
+        ("example.com:000", False, False),
+        ("example.com:0065536", False, False),
         ("example.com:-4444", False, False),
         ("xn----gtbspbbmkef.xn--p1ai:65538", False, False),
         ("_example.com:0", False, True),
