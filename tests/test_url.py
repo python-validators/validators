@@ -13,6 +13,7 @@ from validators import ValidationError, url
 @pytest.mark.parametrize(
     "value",
     [
+        "http://example.com:080/",
         "http://foobar.dk",
         "http://foobar.museum/foobar",
         "http://fo.com",
