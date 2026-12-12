@@ -237,3 +237,9 @@ def test_returns_failed_validation_on_all_numeric_idn_tld_with_trailing_dot():
 def test_returns_true_on_digits_outside_or_mixed_in_tld(value: str):
     """Test returns true when digits appear only in other labels or alongside letters."""
     assert domain(value)
+
+
+@pytest.mark.parametrize("value", [1, object()])
+def test_returns_failed_validation_on_non_string_domain(value: str):
+    """Test returns failed validation on non-string domain input."""
+    assert isinstance(domain(value), ValidationError)
