@@ -33,6 +33,8 @@ def test_returns_true_on_valid_email(value: str):
     [
         (None,),
         ("",),
+        (1,),
+        (object(),),
         ("abc",),
         ("abc@",),
         ("abc@bar",),

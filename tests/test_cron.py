@@ -52,6 +52,8 @@ def test_returns_true_on_valid_cron(value: str):
         "*/15 0,6,12,24 * * *",
         "& * * & * *",
         "* - * * - *",
+        1,
+        object(),
     ],
 )
 def test_returns_failed_validation_on_invalid_cron(value: str):

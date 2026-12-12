@@ -171,3 +171,9 @@ def test_returns_true_on_valid_top_level_domain_hostname(value: str):
 def test_returns_failed_validation_on_invalid_top_level_domain_hostname(value: str):
     """Test returns failed validation on hostname with a TLD not allowed by IANA."""
     assert isinstance(hostname(value, consider_tld=True), ValidationError)
+
+
+@pytest.mark.parametrize("value", [1, object()])
+def test_returns_failed_validation_on_non_string_hostname(value: str):
+    """Test returns failed validation on non-string hostname input."""
+    assert isinstance(hostname(value), ValidationError)
