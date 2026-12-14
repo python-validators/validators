@@ -299,3 +299,17 @@ def test_returns_true_on_valid_top_level_domain_url(value: str):
 def test_returns_failed_validation_on_invalid_top_level_domain_url(value: str):
     """Test returns failed validation on url with a TLD not allowed by IANA."""
     assert isinstance(url(value, consider_tld=True), ValidationError)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "http://example.com/%zz",
+        "http://example.com/%2",
+        "http://example.com/?q=%zz",
+        "http://example.com/#%zz",
+    ],
+)
+def test_returns_failed_validation_on_invalid_percent_encoding(value: str):
+    """RFC 3986 pct-encoded requires "%" followed by two hex digits."""
+    assert isinstance(url(value), ValidationError)

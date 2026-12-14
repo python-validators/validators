@@ -137,6 +137,9 @@ def _validate_netloc(
 
 def _validate_optionals(path: str, query: str, fragment: str, strict_query: bool):
     """Validate path query and fragments."""
+    # RFC 3986: pct-encoded = "%" HEXDIG HEXDIG; a bare/invalid % is invalid
+    if re.search(r"%(?![0-9a-fA-F]{2})", path + query + fragment):
+        return False
     optional_segments = True
     if path:
         optional_segments &= bool(_path_regex().match(path))
