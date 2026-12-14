@@ -32,7 +32,7 @@ def test_other_comparison_methods_for_abs_max():
     """Test other comparison methods for AbsMax."""
     assert abs_max <= abs_max
     assert abs_max == abs_max
-    assert abs_max == abs_max
+    assert abs_max >= abs_max
 
 
 @pytest.mark.parametrize(
@@ -53,4 +53,4 @@ def test_other_comparison_methods_for_abs_min():
     """Test other comparison methods for AbsMin."""
     assert abs_min <= abs_min
     assert abs_min == abs_min
-    assert abs_min == abs_min
+    assert abs_min >= abs_min
