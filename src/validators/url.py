@@ -118,6 +118,9 @@ def _validate_netloc(
             rfc_2782=rfc_2782,
         )
     basic_auth, host = value.rsplit("@", 1)
+    # RFC 3986 pct-encoded rule applies to userinfo too
+    if re.search(r"%(?![0-9a-fA-F]{2})", basic_auth):
+        return False
     return hostname(
         (
             host
@@ -137,6 +140,9 @@ def _validate_netloc(
 
 def _validate_optionals(path: str, query: str, fragment: str, strict_query: bool):
     """Validate path query and fragments."""
+    # RFC 3986: pct-encoded = "%" HEXDIG HEXDIG; a bare/invalid % is invalid
+    if re.search(r"%(?![0-9a-fA-F]{2})", path + query + fragment):
+        return False
     optional_segments = True
     if path:
         optional_segments &= bool(_path_regex().match(path))
