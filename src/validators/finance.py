@@ -130,6 +130,11 @@ def sedol(value: str):
     """
     if len(value) != 7 or value[-1] not in "0123456789":
         return False
+    # SEDOLs issued before 2004 are all digits; the alphanumeric ones issued
+    # since then start with a letter. A digit followed by letters was never
+    # issued, even when the check digit happens to match.
+    if value[0] in "0123456789" and any(c not in "0123456789" for c in value):
+        return False
 
     weights = [1, 3, 1, 7, 3, 9, 1]
     check = 0
