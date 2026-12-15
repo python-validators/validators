@@ -308,6 +308,8 @@ def test_returns_failed_validation_on_invalid_top_level_domain_url(value: str):
         "http://example.com/%2",
         "http://example.com/?q=%zz",
         "http://example.com/#%zz",
+        "http://user:p%zz@example.com/",
+        "http://user%zz@example.com/",
     ],
 )
 def test_returns_failed_validation_on_invalid_percent_encoding(value: str):

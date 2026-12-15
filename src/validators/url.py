@@ -118,6 +118,9 @@ def _validate_netloc(
             rfc_2782=rfc_2782,
         )
     basic_auth, host = value.rsplit("@", 1)
+    # RFC 3986 pct-encoded rule applies to userinfo too
+    if re.search(r"%(?![0-9a-fA-F]{2})", basic_auth):
+        return False
     return hostname(
         (
             host
