@@ -60,7 +60,9 @@ def test_returns_true_on_valid_sedol(value: str):
     assert sedol(value)
 
 
-@pytest.mark.parametrize("value", ["0540526", "XCVF", "00^^^1234", "A000009"])
+@pytest.mark.parametrize(
+    "value", ["0540526", "XCVF", "00^^^1234", "A000009", "52X6D38", "7934DR3", "2CHMKX4"]
+)
 def test_returns_failed_validation_on_invalid_sedol(value: str):
     """Test returns failed validation on invalid sedol."""
     assert isinstance(sedol(value), ValidationError)
