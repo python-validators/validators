@@ -31,11 +31,18 @@ def ind_aadhar(value: str):
 def ind_pan(value: str):
     """Validate a pan card number.
 
+    The fourth character is the holder type: P (individual), C (company),
+    H (Hindu undivided family), F (firm), A (association of persons),
+    T (trust), B (body of individuals), L (local authority),
+    J (artificial juridical person), G (government) or K (krish).
+
     Examples:
-        >>> ind_pan('ABCDE9999K')
+        >>> ind_pan('ABCPE9999K')
         True
         >>> ind_pan('ABC5d7896B')
         ValidationError(func=ind_pan, args={'value': 'ABC5d7896B'})
+        >>> ind_pan('ABCDE9999K')  # D is not a holder type
+        ValidationError(func=ind_pan, args={'value': 'ABCDE9999K'})
 
     Args:
         value: PAN card number string to validate.
@@ -44,4 +51,4 @@ def ind_pan(value: str):
         (Literal[True]): If `value` is a valid PAN card number.
         (ValidationError): If `value` is an invalid PAN card number.
     """
-    return re.fullmatch(r"[A-Z]{5}\d{4}[A-Z]{1}", value, re.ASCII)
+    return re.fullmatch(r"[A-Z]{3}[ABCFGHJKLPT][A-Z]\d{4}[A-Z]", value, re.ASCII)

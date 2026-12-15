@@ -20,14 +20,39 @@ def test_returns_failed_validation_on_invalid_ind_aadhar(value: str):
     assert isinstance(ind_aadhar(value), ValidationError)
 
 
-@pytest.mark.parametrize("value", ["ABCDE9999K", "AAAPL1234C"])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "ABCPE9999K",
+        "AAAPL1234C",
+        "AAACB1234D",
+        "AAAHA1234B",
+        "AAAFA1234B",
+        "AAAAA1234B",
+        "AAATA1234B",
+        "AAABA1234B",
+        "AAALA1234B",
+        "AAAJA1234B",
+        "AAAGA1234B",
+    ],
+)
 def test_returns_true_on_valid_ind_pan(value: str):
     """Test returns true on valid ind pan."""
     assert ind_pan(value)
 
 
 @pytest.mark.parametrize(
-    "value", ["ABC5d7896B", "417598346012", "AaaPL1234C", "ABCDE9999Kextra", "ABCDE9999K "]
+    "value",
+    [
+        "ABC5d7896B",
+        "417598346012",
+        "AaaPL1234C",
+        "ABCPE9999Kextra",
+        "ABCPE9999K ",
+        "ABCDE9999K",
+        "AAAIZ1234C",
+        "AAAXZ1234C",
+    ],
 )
 def test_returns_failed_validation_on_invalid_ind_pan(value: str):
     """Test returns failed validation on invalid ind pan."""
@@ -42,7 +67,7 @@ def test_returns_failed_validation_on_non_ascii_digits_or_spaces_in_ind_aadhar(v
     assert isinstance(ind_aadhar(value), ValidationError)
 
 
-@pytest.mark.parametrize("value", ["ABCDE\u0669999K", "ABCDE999\uff19K"])
+@pytest.mark.parametrize("value", ["ABCPE\u0669999K", "ABCPE999\uff19K"])
 def test_returns_failed_validation_on_non_ascii_digits_in_ind_pan(value: str):
     """Test returns failed validation when a script other than ASCII supplies the digits."""
     assert isinstance(ind_pan(value), ValidationError)
