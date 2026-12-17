@@ -48,9 +48,13 @@ def btc_address(value: str, /):
     if not value:
         return False
 
-    return (
+    # Bech32 (BIP-173) addresses are either all-lowercase or
+    # all-uppercase; mixed case is invalid.
+    if value[:2].lower() in ("bc", "tb"):
+        if not (value.islower() or value.isupper()):
+            return False
         # segwit pattern
-        re.compile(r"^(bc|tb)[0-3][02-9ac-hj-np-z]{14,74}$").fullmatch(value)
-        if value[:2] in ("bc", "tb")
-        else _validate_old_btc_address(value)
-    )
+        return re.compile(r"^(bc|tb)[0-3][02-9ac-hj-np-z]{14,74}$").fullmatch(
+            value.lower()
+        )
+    return _validate_old_btc_address(value)
