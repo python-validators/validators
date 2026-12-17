@@ -20,6 +20,9 @@ from validators import ValidationError, btc_address
         # Bech32/segwit testnet (tb prefix)
         "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx",
         "tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3",
+        # Bech32 is also valid all-uppercase (BIP-173)
+        "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4",
+        "TB1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KXPJZSX",
     ],
 )
 def test_returns_true_on_valid_btc_address(value: str):
@@ -36,6 +39,8 @@ def test_returns_true_on_valid_btc_address(value: str):
         "1BvBMsEYstWetqTFn5Au4m4GFg7xJaNVN2",
         # incorrect checksum
         "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLz",
+        # mixed-case bech32 is invalid (BIP-173)
+        "bc1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4",
     ],
 )
 def test_returns_failed_validation_on_invalid_btc_address(value: str):
