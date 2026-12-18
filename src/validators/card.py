@@ -59,7 +59,7 @@ def visa(value: str, /):
         (ValidationError): If `value` is an invalid Visa card number.
     """
     pattern = re.compile(r"^4")
-    return card_number(value) and len(value) in {16, 19} and pattern.match(value)
+    return card_number(value) and len(value) in {13, 16, 19} and pattern.match(value)
 
 
 @validator
