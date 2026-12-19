@@ -17,7 +17,7 @@ from validators import (
     visa,
 )
 
-visa_cards = ["4242424242424242", "4000002760003184"]
+visa_cards = ["4222222222222", "4242424242424242", "4000002760003184", "4000000000000000006"]
 mastercard_cards = ["5555555555554444", "2223003122003222"]
 amex_cards = ["378282246310005", "371449635398431"]
 unionpay_cards = ["6200000000000005"]
@@ -65,7 +65,15 @@ def test_returns_true_on_valid_visa(value: str):
 
 @pytest.mark.parametrize(
     "value",
-    mastercard_cards + amex_cards + unionpay_cards + diners_cards + jcb_cards + discover_cards,
+    mastercard_cards
+    + amex_cards
+    + unionpay_cards
+    + diners_cards
+    + jcb_cards
+    + discover_cards
+    # Luhn-valid, 4-prefixed, but Visa does not issue 14/15/18-digit PANs:
+    # pin the exact {13, 16, 19} length set against a future range check.
+    + ["42424242424242", "424242424242424", "424242424242424200"],
 )
 def test_returns_failed_on_valid_visa(value: str):
     """Test returns failed on valid visa."""
