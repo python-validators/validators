@@ -9,30 +9,45 @@ from ipaddress import (
     IPv6Network,
     NetmaskValueError,
 )
-import re
 from typing import Optional
 
 # local
 from .utils import validator
 
 
+# IPv4 ranges that are not globally routable public addresses: software,
+# private, shared (CGNAT), loopback, link-local, documentation,
+# benchmarking, multicast and reserved/broadcast space. An explicit list
+# is used instead of ``IPv4Address.is_global`` because the special-purpose
+# ranges it knows about vary between Python versions.
+_NON_PUBLIC_IPV4_NETWORKS = tuple(
+    IPv4Network(cidr)
+    for cidr in (
+        "0.0.0.0/8",
+        "10.0.0.0/8",
+        "100.64.0.0/10",
+        "127.0.0.0/8",
+        "169.254.0.0/16",
+        "172.16.0.0/12",
+        "192.0.2.0/24",
+        "192.168.0.0/16",
+        "198.18.0.0/15",
+        "198.51.100.0/24",
+        "203.0.113.0/24",
+        "224.0.0.0/4",
+        "240.0.0.0/4",
+    )
+)
+
+
 def _check_private_ip(value: str, is_private: Optional[bool]):
     if is_private is None:
         return True
-    if (
-        any(
-            value.startswith(l_bit)
-            for l_bit in {
-                "10.",  # private
-                "192.168.",  # private
-                "169.254.",  # link-local
-                "127.",  # localhost
-                "0.0.0.0",  # loopback #nosec
-            }
-        )
-        or re.match(r"^172\.(?:1[6-9]|2\d|3[0-1])\.", value)  # private
-        or re.match(r"^(?:22[4-9]|23[0-9]|24[0-9]|25[0-5])\.", value)  # broadcast
-    ):
+    # The address part before any CIDR prefix decides. Checking string
+    # prefixes missed ranges such as 0.0.0.0/8, 100.64.0.0/10 and
+    # 198.18.0.0/15, so those addresses were reported as public.
+    address = IPv4Address(value.split("/", 1)[0])
+    if any(address in network for network in _NON_PUBLIC_IPV4_NETWORKS):
         return is_private
 
     return not is_private
