@@ -158,6 +158,15 @@ def test_returns_failed_validation_on_invalid_ipv6_cidr_address(
         ("169.254.1.1", True),
         ("127.0.0.1", True),
         ("0.0.0.0", True),
+        # Non-public ranges that string-prefix checks used to miss:
+        # 0.0.0.0/8, shared/CGNAT 100.64.0.0/10, documentation
+        # 192.0.2.0/24 and benchmarking 198.18.0.0/15.
+        ("0.1.2.3", True),
+        ("100.64.0.1", True),
+        ("100.127.255.255", True),
+        ("192.0.2.1", True),
+        ("198.18.0.1", True),
+        ("198.19.255.255", True),
     ],
 )
 def test_returns_true_on_valid_private_ipv4_address(address: str, private: bool):
@@ -184,6 +193,9 @@ def test_returns_failed_validation_on_invalid_private_ipv4_address(address: str,
         ("1.1.1.1", False),
         ("192.169.1.1", False),
         ("7.53.12.1", False),
+        # Just outside the shared and benchmarking ranges.
+        ("100.128.0.1", False),
+        ("198.20.0.1", False),
     ],
 )
 def test_returns_true_on_valid_public_ipv4_address(address: str, private: bool):
@@ -199,6 +211,10 @@ def test_returns_true_on_valid_public_ipv4_address(address: str, private: bool):
         ("169.254.1.1", False),
         ("127.0.0.1", False),
         ("0.0.0.0", False),
+        ("0.1.2.3", False),
+        ("100.64.0.1", False),
+        ("192.0.2.1", False),
+        ("198.18.0.1", False),
     ],
 )
 def test_returns_failed_validation_on_invalid_public_ipv4_address(address: str, private: bool):
