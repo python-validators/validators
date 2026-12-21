@@ -31,18 +31,23 @@ def _simple_hostname_regex():
     )
 
 
+def _strip_port_zeros(port_seg: str):
+    """Drop leading zeros of a numeric port, which RFC 3986 allows."""
+    return port_seg.lstrip("0") if port_seg.isascii() and port_seg.isdigit() else port_seg
+
+
 def _port_validator(value: str):
     """Returns host segment if port is valid."""
     if value.count("]:") == 1:
         # with ipv6
         host_seg, port_seg = value.rsplit(":", 1)
-        if _port_regex().fullmatch(f":{port_seg}"):
+        if _port_regex().fullmatch(f":{_strip_port_zeros(port_seg)}"):
             return host_seg.lstrip("[").rstrip("]")
 
     if value.count(":") == 1:
         # with ipv4 or simple hostname
         host_seg, port_seg = value.rsplit(":", 1)
-        if _port_regex().fullmatch(f":{port_seg}"):
+        if _port_regex().fullmatch(f":{_strip_port_zeros(port_seg)}"):
             return host_seg
 
     return None

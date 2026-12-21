@@ -30,6 +30,7 @@ from validators import ValidationError, url
         "http://userid@example.com/",
         "http://userid@example.com:8080",
         "http://userid@example.com:8080/",
+        "http://example.com:080/",
         "http://userid:password@example.com",
         "http://userid:password@example.com/",
         "http://142.42.1.1/",
