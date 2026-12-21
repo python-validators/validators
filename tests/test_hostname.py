@@ -12,6 +12,9 @@ from validators import ValidationError, hostname
     [
         # simple hostname w/ optional ports
         ("ubuntu-pc:443", False, False),
+        # port with leading zeros (RFC 3986: port = *DIGIT); see #609
+        ("example.com:080", False, False),
+        ("[::1]:0022", False, False),
         ("this-pc", False, False),
         ("lab-01a-notebook:404", False, False),
         ("4-oh-4", False, False),
