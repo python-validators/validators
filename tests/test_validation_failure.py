@@ -1,6 +1,7 @@
 """Test validation Failure."""
 
 # standard
+import pickle
 from typing import Any, Callable
 
 # third-party
@@ -39,6 +40,29 @@ def test_true_raise_validation_error_flag(
     monkeypatch.delenv("RAISE_VALIDATION_ERROR", raising=False)
     with pytest.raises(ValidationError):
         function(value, r_ve=True)
+
+
+@pytest.mark.parametrize("r_ve", [False, True])
+@pytest.mark.parametrize(
+    "function,value,kwargs", [(slug, "invalid_", {}), (between, 5, {"max_val": "a"})]
+)
+def test_validation_error_survives_pickling(
+    function: Callable[..., Any],
+    value: Any,
+    kwargs: Any,
+    r_ve: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A validation error can be pickled, for example to leave a worker process."""
+    monkeypatch.delenv("RAISE_VALIDATION_ERROR", raising=False)
+    try:
+        error = function(value, r_ve=r_ve, **kwargs)
+    except ValidationError as raised:
+        error = raised
+    restored = pickle.loads(pickle.dumps(error))
+    assert isinstance(restored, ValidationError)
+    assert repr(restored) == repr(error)
+    assert restored.func is function
 
 
 failed_obj_repr = "ValidationError(func=between"
