@@ -19,6 +19,12 @@ def test_returns_failed_validation_invalid_calling_code(value: str):
     assert isinstance(calling_code(value), ValidationError)
 
 
+@pytest.mark.parametrize(("value"), ["+225", "+211", "+1-721"])
+def test_returns_true_on_calling_code_of_every_region(value: str):
+    """Test returns true on the calling codes of CIV, SSD and SXM."""
+    assert calling_code(value) is True
+
+
 @pytest.mark.parametrize(
     ("value", "iso_format"),
     [
@@ -26,6 +32,7 @@ def test_returns_failed_validation_invalid_calling_code(value: str):
         ("US", "alpha2"),
         ("USA", "alpha3"),
         ("840", "numeric"),
+        ("336", "numeric"),
     ],
 )
 def test_returns_true_on_valid_country_code(value: str, iso_format: str):
