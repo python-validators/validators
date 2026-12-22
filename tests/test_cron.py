@@ -29,6 +29,13 @@ from validators import ValidationError, cron
         "5-10/2 * * * *",
         "1-30/2 * * * *",
         "15,45 6-18/3 * * *",
+        "0 9 * * MON-FRI",
+        "0 0 1 JAN *",
+        "0 0 * jan,jun *",
+        "30 8 * * mon,wed,fri",
+        "0 0 * JAN-JUN/2 *",
+        "0 0 * * SUN",
+        "0 0 * * SAT",
     ],
 )
 def test_returns_true_on_valid_cron(value: str):
@@ -52,6 +59,12 @@ def test_returns_true_on_valid_cron(value: str):
         "*/15 0,6,12,24 * * *",
         "& * * & * *",
         "* - * * - *",
+        "0 9 * * FUNDAY",
+        "0 0 * FOO *",
+        "0 9 * * FRI-MON",
+        "0 0 * DEC-JAN *",
+        "MON * * * *",
+        "0 0 * * JAN",
     ],
 )
 def test_returns_failed_validation_on_invalid_cron(value: str):
