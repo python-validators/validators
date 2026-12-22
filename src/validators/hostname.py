@@ -79,6 +79,8 @@ def hostname(
         True
         >>> hostname("[::1]:22")
         True
+        >>> hostname("[::1]")
+        True
         >>> hostname("dead:beef:0:0:0:0000:42:1")
         True
         >>> hostname("[0:0:0:0:0:ffff:1.2.3.4]:-65538")
@@ -123,6 +125,14 @@ def hostname(
         if rfc_1034 and host.endswith("."):
             host = host[:-1]
         return _simple_hostname_regex().fullmatch(host)
+
+    if value.startswith("[") and value.endswith("]"):
+        # ref: RFC 3986 (3.2.2), one pair of brackets encloses an IPv6
+        # address; the port is optional, as in "[::1]".
+        host_seg = value[1:-1]
+        if skip_ipv6_addr or "[" in host_seg or "]" in host_seg:
+            return False
+        return ipv6(host_seg, cidr=False)
 
     if may_have_port and (host_seg := _port_validator(value)):
         return (

@@ -171,3 +171,38 @@ def test_returns_true_on_valid_top_level_domain_hostname(value: str):
 def test_returns_failed_validation_on_invalid_top_level_domain_hostname(value: str):
     """Test returns failed validation on hostname with a TLD not allowed by IANA."""
     assert isinstance(hostname(value, consider_tld=True), ValidationError)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "[::1]",
+        "[dead:beef:0:0:0:0000:42:1]",
+        "[0:0:0:0:0:ffff:1.2.3.4]",
+    ],
+)
+def test_returns_true_on_bracketed_ipv6_hostname_without_port(value: str):
+    """Test returns true on a bracketed IPv6 hostname with no port."""
+    assert hostname(value)
+    assert hostname(value, may_have_port=False)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "[[::1]]",
+        "[example.com]",
+        "[1.2.3.4]",
+        "[::1",
+        "::1]",
+        "[]",
+    ],
+)
+def test_returns_failed_validation_on_malformed_bracketed_hostname(value: str):
+    """Test returns failed validation on a malformed bracketed hostname."""
+    assert isinstance(hostname(value), ValidationError)
+
+
+def test_bracketed_ipv6_hostname_respects_skip_ipv6_addr():
+    """Test a bracketed IPv6 hostname is rejected when IPv6 is skipped."""
+    assert isinstance(hostname("[::1]", skip_ipv6_addr=True), ValidationError)
