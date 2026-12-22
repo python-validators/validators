@@ -81,19 +81,19 @@ def validator(func: Callable[..., Any]):
                 if func(*args, **kwargs):
                     return True
                 else:
-                    raise ValidationError(func, _func_args_as_dict(func, *args, **kwargs))
+                    raise ValidationError(wrapper, _func_args_as_dict(func, *args, **kwargs))
             else:
                 return (
                     True
                     if func(*args, **kwargs)
-                    else ValidationError(func, _func_args_as_dict(func, *args, **kwargs))
+                    else ValidationError(wrapper, _func_args_as_dict(func, *args, **kwargs))
                 )
         except (ValueError, TypeError, UnicodeError) as exp:
             if raise_validation_error:
                 raise ValidationError(
-                    func, _func_args_as_dict(func, *args, **kwargs), str(exp)
+                    wrapper, _func_args_as_dict(func, *args, **kwargs), str(exp)
                 ) from exp
             else:
-                return ValidationError(func, _func_args_as_dict(func, *args, **kwargs), str(exp))
+                return ValidationError(wrapper, _func_args_as_dict(func, *args, **kwargs), str(exp))
 
     return wrapper
