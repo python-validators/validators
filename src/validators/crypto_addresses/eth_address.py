@@ -16,7 +16,9 @@ except ImportError:
 
 def _validate_eth_checksum_address(addr: str):
     """Validate ETH type checksum address."""
-    addr = addr.replace("0x", "")
+    if not addr.startswith("0x"):
+        return False
+    addr = addr[2:]
 
     if not re.fullmatch(r"[0-9a-fA-F]{40}", addr):
         return False
