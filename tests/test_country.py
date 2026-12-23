@@ -82,3 +82,12 @@ def test_returns_failed_validation_invalid_currency(
     assert isinstance(
         currency(value, skip_symbols=skip_symbols, ignore_case=ignore_case), ValidationError
     )
+
+
+@pytest.mark.parametrize("value", ["+225", "+211", "+1-721"])
+def test_returns_true_for_missing_valid_calling_codes(value: str):
+    assert calling_code(value)
+
+
+def test_returns_true_for_vatican_numeric_code():
+    assert country_code("336", iso_format="numeric")
