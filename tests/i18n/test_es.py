@@ -153,3 +153,17 @@ def test_spanish_identifiers_reject_non_ascii_digits(
     translated = value[:-1].translate(str.maketrans("0123456789", digits)) + value[-1]
     assert validate(value) is True
     assert isinstance(validate(translated), ValidationError)
+
+
+@pytest.mark.parametrize(
+    ("validator", "value"),
+    [
+        (es_nif, "00000038\u017f"),
+        (es_nif, "00000038\u00df"),
+        (es_nie, "X0000038\u00df"),
+        (es_cif, "\u017f0000000J"),
+        (es_doi, "00000038\u00df"),
+    ],
+)
+def test_rejects_non_ascii_identifiers(validator: Callable, value: str):
+    assert isinstance(validator(value), ValidationError)

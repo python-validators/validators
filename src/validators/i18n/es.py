@@ -9,7 +9,7 @@ from validators.utils import validator
 
 def _nif_nie_validation(value: str, number_by_letter: Dict[str, str]):
     """Validate if the doi is a NIF or a NIE."""
-    if len(value) != 9:
+    if len(value) != 9 or not value.isascii():
         return False
     value = value.upper()
     table = "TRWAGMYFPDXBNJZSQVHLCKE"
@@ -51,7 +51,7 @@ def es_cif(value: str, /):
         (Literal[True]): If `value` is a valid DOI string.
         (ValidationError): If `value` is an invalid DOI string.
     """
-    if not value or len(value) != 9:
+    if not value or len(value) != 9 or not value.isascii():
         return False
     value = value.upper()
     table = "JABCDEFGHI"
