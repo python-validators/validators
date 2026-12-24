@@ -8,13 +8,13 @@ from validators import ValidationError
 from validators.i18n import ind_aadhar, ind_pan
 
 
-@pytest.mark.parametrize("value", ["3675 9834 6012", "5046 3182 4299"])
+@pytest.mark.parametrize("value", ["3675 9834 6016", "5046 3182 4295", "9999 4105 7058"])
 def test_returns_true_on_valid_ind_aadhar(value: str):
     """Test returns true on valid ind aadhar."""
     assert ind_aadhar(value)
 
 
-@pytest.mark.parametrize("value", ["3675 9834 6012 8", "417598346012", "3675 98AF 60#2"])
+@pytest.mark.parametrize("value", ["3675 9834 6012", "5046 3182 4299", "9999 4105 7059", "9999 4105 7085", "3675 9834 6012 8", "417598346012", "3675 98AF 60#2"])
 def test_returns_failed_validation_on_invalid_ind_aadhar(value: str):
     """Test returns failed validation on invalid ind aadhar."""
     assert isinstance(ind_aadhar(value), ValidationError)
