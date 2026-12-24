@@ -48,15 +48,22 @@ def base32(value: str, /):
         (Literal[True]): If `value` is a valid base32 encoding.
         (ValidationError): If `value` is an invalid base32 encoding.
     """
-    return (
-        re.fullmatch(
-            r"(?:[A-Z2-7]{8})*(?:[A-Z2-7]{2}(?:={6})?|[A-Z2-7]{4}(?:={4})?|"
-            r"[A-Z2-7]{5}(?:={3})?|[A-Z2-7]{7}=?)?",
-            value,
-        )
-        if value
-        else False
-    )
+    if not value or not re.fullmatch(
+        r"(?:[A-Z2-7]{8})*(?:[A-Z2-7]{2}(?:={6})?|[A-Z2-7]{4}(?:={4})?|"
+        r"[A-Z2-7]{5}(?:={3})?|[A-Z2-7]{7}=?)?",
+        value,
+    ):
+        return False
+    # RFC 4648 section 3.5: the pad bits in the final symbol must be
+    # zero, otherwise the same bytes have several encodings ("MZ======"
+    # and "MY======" would both decode to b"f").
+    data = value.rstrip("=")
+    pad_bits = {2: 2, 4: 4, 5: 1, 7: 3}.get(len(data) % 8, 0)
+    if pad_bits:
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+        if alphabet.index(data[-1]) & ((1 << pad_bits) - 1):
+            return False
+    return True
 
 
 @validator
@@ -98,8 +105,16 @@ def base64(value: str, /):
         (Literal[True]): If `value` is a valid base64 encoding.
         (ValidationError): If `value` is an invalid base64 encoding.
     """
-    return (
-        re.fullmatch(r"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$", value)
-        if value
-        else False
-    )
+    if not value or not re.fullmatch(
+        r"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$", value
+    ):
+        return False
+    # RFC 4648 section 3.5: the pad bits in the final symbol must be
+    # zero, otherwise the same bytes have several encodings ("YR=="
+    # and "YQ==" would both decode to b"a").
+    pad_bits = 4 if value.endswith("==") else 2 if value.endswith("=") else 0
+    if pad_bits:
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        if alphabet.index(value.rstrip("=")[-1]) & ((1 << pad_bits) - 1):
+            return False
+    return True

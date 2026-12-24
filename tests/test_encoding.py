@@ -149,3 +149,24 @@ def test_base32_accepts_valid_final_quanta(value: str):
     """Accept each legal final quantum with or without padding."""
     assert base32(value) is True
     assert base32(value.rstrip("=")) is True
+
+
+@pytest.mark.parametrize(
+    "validate, value",
+    [
+        (base32, "MZ======"),
+        (base32, "MZ"),
+        (base32, "MZXR===="),
+        (base32, "MZXW6YR="),
+        (base64, "YR=="),
+        (base64, "YWJ="),
+    ],
+)
+def test_encoding_rejects_nonzero_pad_bits(validate: Callable[[str], object], value: str):
+    """Reject encodings whose final symbol has nonzero pad bits.
+
+    Each value decodes to the same bytes as its canonical encoding
+    (``MY======``/``MZXQ====``/``MZXW6YQ=``/``YQ==``/``YWI=``), which
+    RFC 4648 section 3.5 does not allow.
+    """
+    assert isinstance(validate(value), ValidationError)
