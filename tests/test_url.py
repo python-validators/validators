@@ -224,14 +224,41 @@ def test_returns_failed_validation_on_invalid_private_url(value: str, private: O
 @pytest.mark.parametrize(
     "value",
     [
+        "file:///",
         "file:///var/www",
         "file:///C:/Windows",
+        "file://localhost/",
         "file://localhost/var/www",
+        "file:/var/www",
+        "file://example.com/var/www",
     ],
 )
 def test_returns_string_for_valid_file_url(value: str):
     """Test returns true on valid file url. Ref: RFC 8089."""
     assert url(value)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "file:",
+        "file://",
+        "file://localhost",
+        "file://example.com",
+        "file:path.txt",
+        "file:foo/bar",
+        "file://?a=1",
+        "file:#frag",
+        "file://localhost?a=1",
+        "file://localhost#frag",
+        "FILE:",
+        "FILE:path.txt",
+        "file://bad..host/var/www",
+    ],
+)
+def test_returns_failed_validation_on_invalid_file_url(value: str):
+    """Test returns failed validation on file urls without an absolute path. Ref: RFC 8089."""
+    assert isinstance(url(value), ValidationError)
 
 
 @pytest.mark.parametrize("control", [chr(code) for code in range(32)] + ["\x7f"])

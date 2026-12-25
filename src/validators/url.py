@@ -241,8 +241,11 @@ def url(
     except ValueError:
         return False
 
-    # RFC 8089: a "file" URL's authority is commonly empty or "localhost",
-    # neither of which is a hostname `_validate_netloc` would accept.
+    # RFC 8089: a "file" URL always requires an absolute path; its authority
+    # is commonly empty or "localhost", neither of which `_validate_netloc`
+    # would accept as a hostname.
+    if scheme == "file" and not path.startswith("/"):
+        return False
     is_local_file = scheme == "file" and netloc in ("", "localhost")
 
     return (
