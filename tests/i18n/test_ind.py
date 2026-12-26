@@ -14,7 +14,10 @@ def test_returns_true_on_valid_ind_aadhar(value: str):
     assert ind_aadhar(value)
 
 
-@pytest.mark.parametrize("value", ["3675 9834 6012 8", "417598346012", "3675 98AF 60#2"])
+@pytest.mark.parametrize(
+    "value",
+    ["3675 9834 6012 8", "417598346012", "3675 98AF 60#2", "3675\n9834 6015", "3675 9834\t6015"],
+)
 def test_returns_failed_validation_on_invalid_ind_aadhar(value: str):
     """Test returns failed validation on invalid ind aadhar."""
     assert isinstance(ind_aadhar(value), ValidationError)
