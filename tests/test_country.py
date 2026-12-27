@@ -57,7 +57,16 @@ def test_returns_failed_validation_on_invalid_country_code(value: str, iso_forma
 
 @pytest.mark.parametrize(
     ("value", "skip_symbols", "ignore_case"),
-    [("$", False, False), ("⃀", False, False), ("৳", False, False), ("uSd", True, True)],
+    [
+        ("$", False, False),
+        ("⃀", False, False),
+        ("৳", False, False),
+        ("uSd", True, True),
+        # Introduced in 2022 (Sierra Leone), 2024 (Zimbabwe) and 2025 (Curaçao and Sint Maarten)
+        ("SLE", True, False),
+        ("ZWG", True, False),
+        ("XCG", True, False),
+    ],
 )
 def test_returns_true_on_valid_currency(value: str, skip_symbols: bool, ignore_case: bool):
     """Test returns true on valid currency."""
