@@ -204,3 +204,39 @@ def test_returns_true_on_valid_public_ipv4_address(address: str, private: bool):
 def test_returns_failed_validation_on_invalid_public_ipv4_address(address: str, private: bool):
     """Test returns failed validation on private ipv4 address."""
     assert isinstance(ipv4(address, private=private), ValidationError)
+
+
+@pytest.mark.parametrize(
+    ("address", "private"),
+    [
+        ("::1", True),
+        ("fe80::1", True),
+        ("fd00::1", True),
+        ("::", True),
+        ("ff02::1", True),
+        ("::ffff:127.0.0.1", True),
+        ("2606:4700:4700::1111", False),
+        ("::ffff:8.8.8.8", False),
+    ],
+)
+def test_returns_true_on_valid_private_ipv6_address(address: str, private: bool):
+    """Test returns true on private/public ipv6 address matching `private`."""
+    assert ipv6(address, private=private)
+
+
+@pytest.mark.parametrize(
+    ("address", "private"),
+    [
+        ("::1", False),
+        ("fe80::1", False),
+        ("fd00::1", False),
+        ("::ffff:127.0.0.1", False),
+        ("2606:4700:4700::1111", True),
+        ("::ffff:8.8.8.8", True),
+    ],
+)
+def test_returns_failed_validation_on_mismatched_private_ipv6_address(
+    address: str, private: bool
+):
+    """Test returns failed validation when ipv6 privacy does not match `private`."""
+    assert isinstance(ipv6(address, private=private), ValidationError)
