@@ -38,6 +38,22 @@ def _check_private_ip(value: str, is_private: Optional[bool]):
     return not is_private
 
 
+def _check_private_ipv6(address: IPv6Address, is_private: Optional[bool]):
+    if is_private is None:
+        return True
+    mapped = address.ipv4_mapped
+    if mapped is not None:
+        return _check_private_ip(str(mapped), is_private)
+    is_private_address = (
+        address.is_loopback
+        or address.is_link_local
+        or address in IPv6Network("fc00::/7")  # unique-local
+        or address.is_unspecified
+        or address.is_multicast
+    )
+    return is_private_address == is_private
+
+
 @validator
 def ipv4(
     value: str,
@@ -95,7 +111,15 @@ def ipv4(
 
 
 @validator
-def ipv6(value: str, /, *, cidr: bool = True, strict: bool = False, host_bit: bool = True):
+def ipv6(
+    value: str,
+    /,
+    *,
+    cidr: bool = True,
+    strict: bool = False,
+    private: Optional[bool] = None,
+    host_bit: bool = True,
+):
     """Returns if a given value is a valid IPv6 address.
 
     Including IPv4-mapped IPv6 addresses. The initial version of ipv6 validator
@@ -118,6 +142,8 @@ def ipv6(value: str, /, *, cidr: bool = True, strict: bool = False, host_bit: bo
             IP address string may contain CIDR annotation.
         strict:
             IP address string is strictly in CIDR notation.
+        private:
+            IP address is public if `False`, private/local/loopback/broadcast if `True`.
         host_bit:
             If `False` and host bits (along with network bits) _are_ set in the supplied
             address, this function raises a validation error. ref [IPv6Network][2].
@@ -133,7 +159,8 @@ def ipv6(value: str, /, *, cidr: bool = True, strict: bool = False, host_bit: bo
         if cidr:
             if strict and value.count("/") != 1:
                 raise ValueError("IPv6 address was expected in CIDR notation")
-            return IPv6Network(value, strict=not host_bit)
-        return IPv6Address(value)
+            network = IPv6Network(value, strict=not host_bit)
+            return network and _check_private_ipv6(network.network_address, private)
+        return IPv6Address(value) and _check_private_ipv6(IPv6Address(value), private)
     except (ValueError, AddressValueError, NetmaskValueError):
         return False
