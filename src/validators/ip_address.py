@@ -47,6 +47,7 @@ def _check_private_ipv6(address: IPv6Address, is_private: Optional[bool]):
     is_private_address = (
         address.is_loopback
         or address.is_link_local
+        or address.is_site_local
         or address in IPv6Network("fc00::/7")  # unique-local
         or address.is_unspecified
         or address.is_multicast
