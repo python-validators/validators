@@ -19,7 +19,7 @@ from validators.i18n.ind import ind_aadhar
         (fi_ssn, "010101-0101"),
         (fr_ssn, "1 84 12 76 451 089 46"),
         (fr_ssn, "1 84 12 76 451 089"),
-        (ind_aadhar, "3675 9834 6015"),
+        (ind_aadhar, "3675 9834 6016"),
     ],
 )
 @pytest.mark.parametrize("suffix", ["", "\n", "\r\n", " ", "\nextra"])
