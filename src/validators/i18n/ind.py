@@ -57,7 +57,8 @@ def ind_aadhar(value: str):
     for index, digit in enumerate(reversed(digits)):
         checksum = _VERHOEFF_D[checksum][_VERHOEFF_P[index % 8][digit]]
 
-    return checksum == 0
+    # Aadhaar numbers are never palindromes.
+    return digits != digits[::-1] and checksum == 0
 
 
 @validator
