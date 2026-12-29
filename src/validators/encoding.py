@@ -34,9 +34,15 @@ def base16(value: str, /):
 def base32(value: str, /):
     """Return whether or not given value is a valid base32 encoding.
 
+    The pad bits in the final symbol must be zero, as required by
+    RFC 4648 section 3.5, so non-canonical encodings such as
+    ``MZ======`` are rejected even though some decoders accept them.
+
     Examples:
         >>> base32('MFZWIZLTOQ======')
         True
+        >>> base32('MZ======')
+        ValidationError(func=base32, args={'value': 'MZ======'})
         >>> base32('MfZW3zLT9Q======')
         ValidationError(func=base32, args={'value': 'MfZW3zLT9Q======'})
 
@@ -91,9 +97,15 @@ def base58(value: str, /):
 def base64(value: str, /):
     """Return whether or not given value is a valid base64 encoding.
 
+    The pad bits in the final symbol must be zero, as required by
+    RFC 4648 section 3.5, so non-canonical encodings such as ``YR==``
+    are rejected even though some decoders accept them.
+
     Examples:
         >>> base64('Y2hhcmFjdGVyIHNldA==')
         True
+        >>> base64('YR==')
+        ValidationError(func=base64, args={'value': 'YR=='})
         >>> base64('cUSECm5YzcXJwP')
         ValidationError(func=base64, args={'value': 'cUSECm5YzcXJwP'})
 
