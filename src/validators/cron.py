@@ -16,7 +16,7 @@ _WEEKDAY_NAMES = {
 }
 
 
-def _replace_names(component: str, names: dict):
+def _replace_names(component: str, names: dict, range_end_names: dict = None):
     # Names may appear alone, in lists, in ranges and with steps,
     # like "MON", "MON,WED", "MON-FRI" or "JAN-JUN/2".
     parts = []
@@ -25,7 +25,10 @@ def _replace_names(component: str, names: dict):
         if "-" in base:
             start, _, end = base.partition("-")
             start = names.get(start.upper(), start)
-            end = names.get(end.upper(), end)
+            if range_end_names and end.upper() in range_end_names:
+                end = range_end_names[end.upper()]
+            else:
+                end = names.get(end.upper(), end)
             base = f"{start}-{end}"
         else:
             base = names.get(base.upper(), base)
@@ -97,7 +100,8 @@ def cron(value: str, /):
         return False
     if not _validate_cron_component(_replace_names(months, _MONTH_NAMES), 1, 12):
         return False
-    if not _validate_cron_component(_replace_names(weekdays, _WEEKDAY_NAMES), 0, 7):
+    # SUN is 0 alone, but 7 at the end of a range, so MON-SUN is 1-7.
+    if not _validate_cron_component(_replace_names(weekdays, _WEEKDAY_NAMES, {"SUN": "7"}), 0, 7):
         return False
 
     return True
