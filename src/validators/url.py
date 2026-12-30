@@ -236,6 +236,10 @@ def url(
         # spaces, they must be encoded
         return False
 
+    if re.search(r"%(?![0-9a-fA-F]{2})", value):
+        # a % must be followed by two hex digits, like %20
+        return False
+
     try:
         scheme, netloc, path, query, fragment = urlsplit(value)
     except ValueError:
