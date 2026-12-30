@@ -3,6 +3,38 @@
 # local
 from .utils import validator
 
+_MONTH_NAMES = {
+    name: str(index)
+    for index, name in enumerate(
+        ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
+        start=1,
+    )
+}
+_WEEKDAY_NAMES = {
+    name: str(index)
+    for index, name in enumerate(["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"])
+}
+
+
+def _replace_names(component: str, names: dict, range_end_names: dict = None):
+    # Names may appear alone, in lists, in ranges and with steps,
+    # like "MON", "MON,WED", "MON-FRI" or "JAN-JUN/2".
+    parts = []
+    for item in component.split(","):
+        base, sep, step = item.partition("/")
+        if "-" in base:
+            start, _, end = base.partition("-")
+            start = names.get(start.upper(), start)
+            if range_end_names and end.upper() in range_end_names:
+                end = range_end_names[end.upper()]
+            else:
+                end = names.get(end.upper(), end)
+            base = f"{start}-{end}"
+        else:
+            base = names.get(base.upper(), base)
+        parts.append(base + sep + step)
+    return ",".join(parts)
+
 
 def _validate_cron_item(item: str, min_val: int, max_val: int):
     # An item may carry a step, e.g. "*/5", "1-30/2" or "5/10".
@@ -66,9 +98,10 @@ def cron(value: str, /):
         return False
     if not _validate_cron_component(days, 1, 31):
         return False
-    if not _validate_cron_component(months, 1, 12):
+    if not _validate_cron_component(_replace_names(months, _MONTH_NAMES), 1, 12):
         return False
-    if not _validate_cron_component(weekdays, 0, 7):
+    # SUN is 0 alone, but 7 at the end of a range, so MON-SUN is 1-7.
+    if not _validate_cron_component(_replace_names(weekdays, _WEEKDAY_NAMES, {"SUN": "7"}), 0, 7):
         return False
 
     return True
