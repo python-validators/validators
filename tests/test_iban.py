@@ -31,3 +31,14 @@ def test_returns_failed_validation_on_invalid_iban(value: str):
 def test_rejects_non_ascii_case_equivalents(value: str):
     """Unicode case equivalents must not pass the ASCII IBAN format check."""
     assert isinstance(iban(value), ValidationError)
+
+
+@pytest.mark.parametrize(
+    ("suffix", "valid", "invalid"),
+    [("17", "02", "99"), ("35", "98", "01"), ("53", "97", "00")],
+)
+def test_iban_check_digit_range(suffix: str, valid: str, invalid: str):
+    """Check digits differing by 97 give the same remainder, but only 02-98 are valid."""
+    bban = f"WEST123456987654{suffix}"
+    assert iban(f"GB{valid}{bban}")
+    assert isinstance(iban(f"GB{invalid}{bban}"), ValidationError)
