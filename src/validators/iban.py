@@ -40,6 +40,8 @@ def iban(value: str, /):
     return (
         (
             re.match(r"^[a-z]{2}[0-9]{2}[a-z0-9]{11,30}$", value, re.IGNORECASE | re.ASCII)
+            # ISO 13616-1 generates check digits as 98 minus a remainder modulo 97.
+            and "02" <= value[2:4] <= "98"
             and _mod_check(value)
         )
         if value
