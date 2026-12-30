@@ -236,6 +236,13 @@ def url(
         # spaces, they must be encoded
         return False
 
+    # In a bracketed host like [fe80::1%eth0] the % starts the IPv6 zone,
+    # it is not percent encoding, so skip that host in this check.
+    without_bracketed_host = re.sub(r"://\[[^\]]*\]", "://[]", value, count=1)
+    if re.search(r"%(?![0-9a-fA-F]{2})", without_bracketed_host):
+        # a % must be followed by two hex digits, like %20
+        return False
+
     try:
         scheme, netloc, path, query, fragment = urlsplit(value)
     except ValueError:

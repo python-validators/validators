@@ -299,3 +299,33 @@ def test_returns_true_on_valid_top_level_domain_url(value: str):
 def test_returns_failed_validation_on_invalid_top_level_domain_url(value: str):
     """Test returns failed validation on url with a TLD not allowed by IANA."""
     assert isinstance(url(value, consider_tld=True), ValidationError)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "http://example.com/%zz",
+        "http://example.com/%2",
+        "http://example.com/%",
+        "http://example.com/?q=%zz",
+        "http://example.com/#%zz",
+    ],
+)
+def test_returns_failed_validation_on_bad_percent_encoding(value: str):
+    """Test returns failed validation when % is not followed by two hex digits."""
+    assert isinstance(url(value), ValidationError)
+
+
+def test_returns_true_on_good_percent_encoding():
+    """Test returns true when % is followed by two hex digits."""
+    assert url("http://example.com/%41?q=%20#%2f")
+
+
+def test_returns_true_on_scoped_ipv6_url():
+    """Test returns true for an IPv6 zone, where % is not an encoding."""
+    assert url("http://[fe80::1%eth0]/")
+
+
+def test_returns_failed_validation_on_bad_percent_after_scoped_ipv6():
+    """Test returns failed validation for bad % encoding after the host."""
+    assert isinstance(url("http://[fe80::1%eth0]/%zz"), ValidationError)
