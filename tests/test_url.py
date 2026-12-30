@@ -299,3 +299,55 @@ def test_returns_true_on_valid_top_level_domain_url(value: str):
 def test_returns_failed_validation_on_invalid_top_level_domain_url(value: str):
     """Test returns failed validation on url with a TLD not allowed by IANA."""
     assert isinstance(url(value, consider_tld=True), ValidationError)
+
+
+@pytest.mark.parametrize("delimiter", list('<>"\\`^{}'))
+@pytest.mark.parametrize(
+    "template",
+    [
+        "https://example.com/?q=a{delimiter}b",
+        "https://a{delimiter}b@example.com/",
+        "https://user:a{delimiter}b@example.com/",
+        "https://user:a:b{delimiter}c@example.com/",
+    ],
+)
+def test_url_rejects_raw_delimiters_in_query_and_userinfo(delimiter: str, template: str):
+    """RFC 3986 excludes these from the query and userinfo.
+
+    The path and fragment checks already reject them; accepting them
+    only in the query or userinfo lets a validated URL break out of
+    an HTML attribute (``?q="><svg>``) or be reinterpreted with a
+    backslash separator.
+    """
+    assert isinstance(url(template.format(delimiter=delimiter)), ValidationError)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "https://example.com/?a[]=1&a[]=2",
+        "https://fonts.googleapis.com/css?family=Roboto|Open+Sans",
+        "https://example.com/?fields=a|b",
+        "https://example.com/?q=%3Cscript%3E",
+        "https://example.com/?q=caf\u00e9",
+        "https://user:p%3Css%3E@example.com/",
+        "https://user:pa!$&'()*+,;=ss@example.com/",
+        "https://user.name+tag@example.com/",
+    ],
+)
+def test_url_keeps_encoded_delimiters_and_common_query_forms(value: str):
+    """Percent-encoded delimiters and bracketed query keys stay valid."""
+    assert url(value) is True
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "https://a|b@example.com/",
+        "https://user:a|b@example.com/",
+        "https://user:a:b|c@example.com/",
+    ],
+)
+def test_url_still_rejects_raw_pipe_in_userinfo(value: str):
+    """Unlike the query, userinfo has no common raw-pipe form."""
+    assert isinstance(url(value), ValidationError)
