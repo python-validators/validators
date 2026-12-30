@@ -319,3 +319,13 @@ def test_returns_failed_validation_on_bad_percent_encoding(value: str):
 def test_returns_true_on_good_percent_encoding():
     """Test returns true when % is followed by two hex digits."""
     assert url("http://example.com/%41?q=%20#%2f")
+
+
+def test_returns_true_on_scoped_ipv6_url():
+    """Test returns true for an IPv6 zone, where % is not an encoding."""
+    assert url("http://[fe80::1%eth0]/")
+
+
+def test_returns_failed_validation_on_bad_percent_after_scoped_ipv6():
+    """Test returns failed validation for bad % encoding after the host."""
+    assert isinstance(url("http://[fe80::1%eth0]/%zz"), ValidationError)
