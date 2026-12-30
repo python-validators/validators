@@ -146,12 +146,13 @@ def _validate_optionals(path: str, query: str, fragment: str, strict_query: bool
     optional_segments = True
     if path:
         optional_segments &= bool(_path_regex().match(path))
-    if query and any(char in query for char in '<>"\\`^{|}'):
+    if query and any(char in query for char in '<>"\\`^{}'):
         # RFC 3986 excludes these from the query, and the path and
         # fragment checks above/below already reject them. Allowing
         # them only here lets a validated URL break out of an HTML
         # attribute or be reinterpreted with a backslash separator.
-        # Brackets are kept: "?a[]=1" is in wide use in practice.
+        # Brackets and "|" are kept: "?a[]=1" and Google Fonts style
+        # "?family=Roboto|Open+Sans" are in wide use in practice.
         optional_segments &= False
     try:
         if (
