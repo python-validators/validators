@@ -156,7 +156,12 @@ def _validate_optionals(path: str, query: str, fragment: str, strict_query: bool
         # See RFC3986 Section 3.5 Fragment for allowed characters
         # Adding "#", see https://github.com/python-validators/validators/issues/403
         optional_segments &= bool(
-            re.fullmatch(r"[0-9a-z?/:@\-._~%!$&'()*+,;=#]*", fragment, re.IGNORECASE)
+            # re.ASCII: without it, IGNORECASE also matches the non-ASCII
+            # case equivalents of "i", "k" and "s" (e.g. U+212A), which are
+            # not fragment characters.
+            re.fullmatch(
+                r"[0-9a-z?/:@\-._~%!$&'()*+,;=#]*", fragment, re.IGNORECASE | re.ASCII
+            )
         )
     return optional_segments
 

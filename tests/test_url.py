@@ -299,3 +299,33 @@ def test_returns_true_on_valid_top_level_domain_url(value: str):
 def test_returns_failed_validation_on_invalid_top_level_domain_url(value: str):
     """Test returns failed validation on url with a TLD not allowed by IANA."""
     assert isinstance(url(value, consider_tld=True), ValidationError)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        # Non-ASCII case equivalents of "i", "k" and "s" are not fragment
+        # characters, even though Unicode case-insensitive matching
+        # treats them as those letters.
+        "http://example.com/#\u0130",
+        "http://example.com/#\u0131",
+        "http://example.com/#\u212a",
+        "http://example.com/#\u017f",
+    ],
+)
+def test_returns_failed_validation_on_non_ascii_case_equivalent_fragment(value: str):
+    """Test returns failed validation on a fragment with a non-ASCII case equivalent."""
+    assert isinstance(url(value), ValidationError)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "http://example.com/#Section-1",
+        "http://example.com/#k",
+        "http://example.com/#s",
+    ],
+)
+def test_returns_true_on_ascii_fragment(value: str):
+    """Test returns true on an ASCII fragment, in either case."""
+    assert url(value) is True
