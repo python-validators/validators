@@ -45,6 +45,8 @@ def test_returns_true_on_valid_bsc_address(value: str):
         "0x32Be343B94f860124dC4fEe278FDCBD38C102D88!",
         "ox32Be343B94f860124dC4fEe278FDCBD38C102D88",
         "0x32Be343B94f860124dC4fEe278FDCBD38C102D88XYZ",
+        # Mixed-case with an invalid EIP-55 checksum (see eth_address).
+        "0x8Ba1f109551bD432803012645Ac136ddd64DBa72",
     ],
 )
 def test_returns_failed_validation_on_invalid_bsc_address(value: str):
