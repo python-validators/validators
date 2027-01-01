@@ -20,7 +20,11 @@ def _username_regex():
         + r"|[-!#$%&'*+/=?^_`{}|~0-9a-z]+(\.[-!#$%&'*+/=?^_`{}|~0-9a-z]+)*$"
         # non-quoted-string
         + r"|^([\001-\010\013\014\016-\037!#-\[\]-\177]|\\[\011.])*$)",
-        re.IGNORECASE,
+        # re.ASCII: without it, IGNORECASE also matches the non-ASCII
+        # case equivalents of "i", "k" and "s" (e.g. U+212A) in the
+        # dot-atom part. The explicit extended-Latin range above is
+        # unaffected.
+        re.IGNORECASE | re.ASCII,
     )
 
 

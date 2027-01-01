@@ -329,3 +329,34 @@ def test_returns_failed_validation_on_non_ascii_case_equivalent_fragment(value: 
 def test_returns_true_on_ascii_fragment(value: str):
     """Test returns true on an ASCII fragment, in either case."""
     assert url(value) is True
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        # Non-ASCII case equivalents of "i", "k" and "s" are not
+        # dot-atom username characters, even though Unicode
+        # case-insensitive matching treats them as those letters.
+        "http://u\u0130@example.com/",
+        "http://u\u0131@example.com/",
+        "http://u\u212a@example.com/",
+        "http://u\u017f@example.com/",
+        "http://u\u00e9@example.com/",
+        "http://u\u0100ser@example.com/",
+    ],
+)
+def test_returns_failed_validation_on_non_ascii_case_equivalent_username(value: str):
+    """Test returns failed validation on a username with a non-ASCII case equivalent."""
+    assert isinstance(url(value), ValidationError)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "http://user@example.com/",
+        "http://USER@example.com/",
+    ],
+)
+def test_returns_true_on_ascii_username(value: str):
+    """Test returns true on an ASCII username, in either case."""
+    assert url(value) is True
