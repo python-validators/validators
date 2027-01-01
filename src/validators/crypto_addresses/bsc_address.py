@@ -4,6 +4,10 @@
 import re
 
 # local
+from validators.crypto_addresses.eth_address import (
+    _keccak_flag,
+    _validate_eth_checksum_address,
+)
 from validators.utils import validator
 
 
@@ -33,4 +37,15 @@ def bsc_address(value: str, /):
     if not re.fullmatch(r"0x[a-fA-F0-9]{40}", value):
         return False
 
-    return True
+    # All-lower/all-upper addresses carry no checksum. Mixed-case
+    # addresses must carry a valid EIP-55 checksum, as in eth_address.
+    if value[2:] == value[2:].lower() or value[2:] == value[2:].upper():
+        return True
+
+    if not _keccak_flag:
+        raise ImportError(
+            "Do `pip install validators[crypto-eth-addresses]` to perform "
+            "`bsc_address` checksum validation."
+        )
+
+    return _validate_eth_checksum_address(value)
